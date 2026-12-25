@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>条件选股 & 观察名单归因回测 · 2026-12-25</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--sub:#5b6472;--line:#e5e8ee;--red:#d02f2f;--green:#128a4a;--accent:#2f5fd0;--tag:#eef3ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:25px;margin:0 0 4px;letter-spacing:.3px}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,30,50,.03)}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card h2 .n{display:inline-block;background:var(--tag);color:var(--accent);border-radius:6px;padding:0 8px;font-size:13px;margin-right:8px;vertical-align:2px}
+  .tldr{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 4px}
+  .kpi{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .v{font-size:22px;font-weight:700}
+  .kpi .l{color:var(--sub);font-size:12px;margin-top:2px}
+  .up{color:var(--red)} .down{color:var(--green)}
+  .note{font-size:13px;color:var(--sub);margin:8px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#fafbfd;color:var(--sub);font-weight:600}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  td.code{font-family:ui-monospace,Consolas,monospace;color:var(--accent)}
+  .chart{width:100%;height:330px;margin-top:10px}
+  .src{font-size:12px;color:var(--sub);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .warn{background:#fff8ec;border:1px solid #f0d9a8;color:#7a5a12;border-radius:10px;padding:12px 14px;font-size:13px;margin-top:10px}
+  .disc{font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:20px;line-height:1.8}
+  @media(max-width:700px){.tldr{grid-template-columns:repeat(2,1fr)}table{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>条件选股 &amp; 观察名单归因回测</h1>
+  <div class="meta">数据口径：2026-12-25 A股收盘 · 数据源：富途行情 MCP（quote_stock_screen / quote_history_kline）· 生成时间 2026-12-25</div>
+
+  <div class="card">
+    <h2>核心结论</h2>
+    <div class="tldr">
+      <div class="kpi"><div class="v">8 只</div><div class="l">条件选股候选池（质量+动量）</div></div>
+      <div class="kpi"><div class="v up">+0.21%</div><div class="l">复盘精选 T+1 等权均值</div></div>
+      <div class="kpi"><div class="v">3 / 5</div><div class="l">复盘精选 T+1 胜率</div></div>
+      <div class="kpi"><div class="v down">-2.24%</div><div class="l">剔除恒宝后其余 4 只均值</div></div>
+    </div>
+    <p class="note"><b>条件选股</b>：在「涨幅 3%~9%、换手 2%~15%、PE_TTM 0~80、年报 ROE≥10%、营收正增长」五重条件下，全市场筛出 8 只，无 ST、无北交所、估值与业绩均可核对，覆盖数据库、红外、磁材、自动化等。<br>
+    <b>归因回测</b>：12-24 收盘复盘精选的 5 只，信号日均为涨停/大涨（平均 +11.37%），属典型「追强势」选股；次日 T+1 等权仅 +0.21%（同期上证 <span class="down">-0.73%</span>），且高度依赖单只恒宝股份（+9.99%）拉动，剔除后其余 4 只均值 <span class="down">-2.24%</span>，显示追高后次日均值回归明显。样本仅 5 只 / 1 个交易日，属归因框架首日基线，<b>不构成统计显著的因子有效性结论</b>。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">一</span>条件选股候选池（8 只）</h2>
+    <p class="note">筛选逻辑：不追涨停（涨幅上限 9%）、要有效放量（换手≥2% 且≤15% 排除过热）、估值合理（PE_TTM 0~80）、有基本面支撑（年报 ROE≥10%、营收同比≥0）。这个组合刻意避开「纯题材追高」，偏向动量+质量共振。</p>
+    <table>
+      <thead><tr><th>代码</th><th>名称</th><th>12-25 涨幅</th><th>换手率</th><th>PE_TTM</th><th>总市值(亿)</th><th>ROE(年报)</th><th>营收增速</th></tr></thead>
+      <tbody>
+        <tr><td class="code">301617</td><td>博苑新材</td><td class="up">+4.70%</td><td>3.85%</td><td>42.24</td><td>72.72</td><td>10.18%</td><td class="up">+10.30%</td></tr>
+        <tr><td class="code">688692</td><td>达梦数据</td><td class="up">+4.19%</td><td>3.98%</td><td>41.99</td><td>222.79</td><td>14.89%</td><td class="up">+25.03%</td></tr>
+        <tr><td class="code">003010</td><td>若羽臣</td><td class="up">+4.34%</td><td>5.86%</td><td>26.30</td><td>84.42</td><td>21.32%</td><td class="up">+94.35%</td></tr>
+        <tr><td class="code">688155</td><td>先惠技术</td><td class="up">+4.48%</td><td>4.83%</td><td>16.16</td><td>66.85</td><td>16.44%</td><td class="up">+23.39%</td></tr>
+        <tr><td class="code">603013</td><td>亚普股份</td><td class="up">+6.58%</td><td>2.09%</td><td>15.17</td><td>83.20</td><td>12.12%</td><td class="up">+13.09%</td></tr>
+        <tr><td class="code">603199</td><td>九华旅游</td><td class="up">+3.39%</td><td>2.82%</td><td>18.26</td><td>40.89</td><td>13.44%</td><td class="up">+14.93%</td></tr>
+        <tr><td class="code">300127</td><td>银河磁体</td><td class="up">+3.87%</td><td>6.54%</td><td>36.06</td><td>73.65</td><td>11.99%</td><td class="up">+7.38%</td></tr>
+        <tr><td class="code">002414</td><td>高德红外</td><td class="up">+5.95%</td><td>3.22%</td><td>23.03</td><td>448.43</td><td>10.27%</td><td class="up">+72.50%</td></tr>
+      </tbody>
+    </table>
+    <div id="chartPool" class="chart"></div>
+    <div class="src">来源：富途 quote_stock_screen，2026-12-25 收盘口径；财务字段为最近年报（term=100）。「市值/PE/ROE/营收增速」为同一截面同一来源，统一标注。红涨绿跌。</div>
+    <div class="warn">二次验证提示：候选池仅为量化初筛，尚未做资金流向、主线催化、技术形态与业绩持续性校验；复盘/盘前是否纳入需结合当日主线判断，切勿把筛选结果直接等同于买入清单。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">二</span>观察名单归因回测</h2>
+    <p class="note">口径（规避前向偏差）：信号在收盘后生成的，用「信号日收盘 → 次日收盘」算 T+1 前向收益；信号在盘前生成的，用「前一日收盘 → 当日收盘」算信号当日收益。基准取上证指数同期 <span class="down">-0.73%</span>（3583.72 → 3557.74，2026-12-25）。</p>
+    <table>
+      <thead><tr><th>来源</th><th>代码</th><th>名称</th><th>信号日涨幅</th><th>次日/当日收益</th><th>相对上证超额</th></tr></thead>
+      <tbody>
+        <tr><td>12-24 收盘复盘</td><td class="code">000573</td><td>粤宏远A</td><td class="up">+9.04%</td><td class="down">-2.17%</td><td class="down">-1.44%</td></tr>
+        <tr><td>12-24 收盘复盘</td><td class="code">000700</td><td>模塑科技</td><td class="up">+10.00%</td><td class="up">+0.51%</td><td class="up">+1.24%</td></tr>
+        <tr><td>12-24 收盘复盘</td><td class="code">002017</td><td>东信和平</td><td class="up">+10.01%</td><td class="up">+0.57%</td><td class="up">+1.30%</td></tr>
+        <tr><td>12-24 收盘复盘</td><td class="code">002104</td><td>恒宝股份</td><td class="up">+10.00%</td><td class="up">+9.99%</td><td class="up">+10.72%</td></tr>
+        <tr><td>12-24 收盘复盘</td><td class="code">688343</td><td>云天励飞-U</td><td class="up">+17.79%</td><td class="down">-7.86%</td><td class="down">-7.14%</td></tr>
+        <tr><td>12-25 盘前观察</td><td class="code">688017</td><td>绿的谐波</td><td class="up">+13.53%</td><td class="down">-2.61%</td><td class="down">-1.88%</td></tr>
+      </tbody>
+    </table>
+    <div id="chartAttr" class="chart"></div>
+    <div class="src">来源：富途 quote_history_kline（前复权，日线），区间 2026-11-30 ~ 2026-12-25；基准上证指数 SH.000001 同源同口径。信号日涨幅=信号日当日涨跌幅，次日/当日收益按上述口径计算。</div>
+    <div class="warn">
+      <b>归因发现与局限</b>：① 复盘精选偏好「当日涨停/大涨」标的（5 只信号日平均 +11.37%），本质是动量/打板思路，次日延续性弱、分化极大（+9.99% ~ -7.86%）；② 收益高度集中于单只恒宝股份，剔除后 4 只均值 -2.24%（超额 -1.51%），说明命中率靠个别强势股支撑而非稳定选股能力；③ 12-25 盘前 688017 当日 -2.61%，同样高位回落。<br>
+      <b>统计局限</b>：仅 1 个交易日、5~6 只样本，无法计算有意义的 IC/IR 或 T+3/T+5 前向收益（后续交易日尚未发生）；本表定位为「归因框架 + 首日基线」，将随每日复盘自动累积样本，满 20+ 交易日后再评估胜率、盈亏比与最大回撤。盯盘 688400 凌云光属止损纪律提醒（12-25 -6.38%，与收盘纪律核对一致），不计入选股归因。
+    </div>
+  </div>
+
+  <div class="disc">
+    <b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+  </div>
+</div>
+
+<script>
+var poolNames = ['博苑新材','达梦数据','若羽臣','先惠技术','亚普股份','九华旅游','银河磁体','高德红外'];
+var poolChg = [4.70,4.19,4.34,4.48,6.58,3.39,3.87,5.95];
+var poolRoe = [10.18,14.89,21.32,16.44,12.12,13.44,11.99,10.27];
+var poolPe = [42.24,41.99,26.30,16.16,15.17,18.26,36.06,23.03];
+
+echarts.init(document.getElementById('chartPool')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['12-25涨幅(%)', 'ROE(%)', 'PE_TTM'] },
+  grid: { left: 48, right: 52, top: 42, bottom: 30 },
+  xAxis: { type: 'category', data: poolNames, axisLabel: { interval: 0, rotate: 22 } },
+  yAxis: [
+    { type: 'value', name: '涨幅/ROE(%)' },
+    { type: 'value', name: 'PE_TTM' }
+  ],
+  series: [
+    { name: '12-25涨幅(%)', type: 'bar', data: poolChg, itemStyle: { color: '#d02f2f' } },
+    { name: 'ROE(%)', type: 'bar', data: poolRoe, itemStyle: { color: '#2f5fd0' } },
+    { name: 'PE_TTM', type: 'line', yAxisIndex: 1, data: poolPe, itemStyle: { color: '#e0a020' }, lineStyle: { width: 2 } }
+  ]
+});
+
+var attrNames = ['粤宏远A','模塑科技','东信和平','恒宝股份','云天励飞-U','绿的谐波'];
+var attrSig = [9.04,10.00,10.01,10.00,17.79,13.53];
+var attrFwd = [-2.17,0.51,0.57,9.99,-7.86,-2.61];
+var fwdBars = attrFwd.map(function(v){ return { value: v, itemStyle: { color: v >= 0 ? '#d02f2f' : '#128a4a' } }; });
+
+echarts.init(document.getElementById('chartAttr')).setOption({
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['信号日涨幅(%)', '次日/当日收益(%)'] },
+  grid: { left: 48, right: 24, top: 42, bottom: 30 },
+  xAxis: { type: 'category', data: attrNames, axisLabel: { interval: 0, rotate: 18 } },
+  yAxis: { type: 'value', name: '%' },
+  series: [
+    { name: '信号日涨幅(%)', type: 'bar', data: attrSig, itemStyle: { color: '#f0b3b3' } },
+    { name: '次日/当日收益(%)', type: 'bar', data: fwdBars }
+  ]
+});
+</script>
+</body>
+</html>
