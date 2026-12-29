@@ -81,6 +81,7 @@ textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);b
   <button data-s="dam">日前报价单</button>
   <button data-s="d2">D-2 申报单</button>
   <button data-s="validate">合规校验</button>
+  <button data-s="retail">批零收益测算</button>
   <button data-s="stats">数据统计/分析</button>
   <button data-s="disclosure">信息披露驱动</button>
   <button data-s="review">复盘归因</button>
@@ -94,6 +95,7 @@ textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);b
 <section class="sec" id="dam"></section>
 <section class="sec" id="d2"></section>
 <section class="sec" id="validate"></section>
+<section class="sec" id="retail"></section>
 <section class="sec" id="stats"></section>
 <section class="sec" id="disclosure"></section>
 <section class="sec" id="review"></section>
@@ -241,6 +243,58 @@ function renderValidate(){
   </div>
   <div class="panel"><h3>逐条校验清单</h3>
     ${tbl(v.checks,[{t:'类别',k:'cat'},{t:'校验项',k:'name'},{t:'结果',f:r=>stBadge(r)},{t:'依据与说明',k:'detail'}])}</div>`;
+}
+let RETAIL=null;
+function renderRetail(){
+  const el=document.getElementById('retail');
+  el.innerHTML=`
+  <div class="note"><b>批零收益测算（结算细则第74条，A）：</b>售电收益 = 零售市场收入 − 批发市场支出。批发侧按 5.0 差价合约口径（中长期合同电量×分时合同价 + 现货敞口×现货结算价，半小时结算）；零售侧支持固定价 / 峰谷分时 / 现货指数联动三类套餐；批零价差超 0.05 元/kWh 的部分按分享比例返还用户。数据为 D 级合成演示，非真实经营数据。</div>
+  <div class="panel"><h3>套餐参数</h3>
+    <div class="formrow">
+      <label>零售套餐 <select id="rPlan"><option value="fixed">固定价</option><option value="tou">峰谷分时</option><option value="index">现货指数联动</option></select></label>
+      <label>零售固定价(元/MWh) <input id="rPrice" type="text" value="450" style="width:78px"></label>
+      <label>覆盖率 <input id="rCov" type="text" value="1.00" style="width:60px"></label>
+      <label>指数加成 <input id="rMarkup" type="text" value="0.08" style="width:60px"></label>
+      <label>服务费(元/MWh) <input id="rFee" type="text" value="30" style="width:60px"></label>
+      <label>超额分享比例 <input id="rShare" type="text" value="0.2" style="width:60px"></label>
+      <label>用户曲线 <select id="rCurve">${META.curve_options.map(c=>`<option>${c}</option>`).join('')}</select></label>
+      <label>浮动系数月 <select id="rMonth">${META.month_keys.map(m=>`<option>${m}</option>`).join('')}</select></label>
+      <button class="btn" onclick="runRetail()">测算</button>
+    </div>
+    <div id="rCards"></div>
+  </div>
+  <div id="rBody"></div>`;
+  runRetail();
+}
+async function runRetail(){
+  const q=s=>encodeURIComponent(document.getElementById(s).value);
+  const url=`/api/retail?plan=${q('rPlan')}&retail_price=${q('rPrice')}&coverage=${q('rCov')}&markup=${q('rMarkup')}&service_fee=${q('rFee')}&surplus_share=${q('rShare')}&curve=${q('rCurve')}&month_key=${q('rMonth')}`;
+  try{RETAIL=await (await fetch(url)).json();}catch(e){document.getElementById('rCards').innerHTML='<div class="warn">请求失败：'+e.message+'</div>';return;}
+  const s=RETAIL.summary, pos=v=>v>=0?'pos':'neg';
+  document.getElementById('rCards').innerHTML=`<div class="cards">
+    <div class="card"><div class="k">售电收益（全样本）</div><div class="v ${pos(s.profit)}">${(s.profit/1e4).toFixed(1)}<small> 万元</small></div><div class="d">日均 ${(s.profit_per_day/1e4).toFixed(2)} 万元 · 利润率 ${s.margin_pct}%</div></div>
+    <div class="card"><div class="k">批零价差</div><div class="v ${pos(s.spread_kwh)}">${s.spread_kwh.toFixed(4)}<small> 元/kWh</small></div><div class="d">零售 ${s.retail_avg} / 批发 ${s.wholesale_avg} 元/MWh</div></div>
+    <div class="card"><div class="k">零售收入</div><div class="v">${(s.retail_rev/1e4).toFixed(1)}<small> 万元</small></div><div class="d">卖电 ${s.qty_mwh.toFixed(0)} MWh</div></div>
+    <div class="card"><div class="k">批发支出</div><div class="v">${(s.wholesale_cost/1e4).toFixed(1)}<small> 万元</small></div><div class="d">中长期 ${s.contract_avg} 元/MWh 基准</div></div>
+    <div class="card"><div class="k">超额分享后净收益</div><div class="v ${pos(s.profit_after_share)}">${(s.profit_after_share/1e4).toFixed(1)}<small> 万元</small></div><div class="d">返还用户 ${(s.surplus_to_user/1e4).toFixed(1)} 万元（阈值 ${s.surplus_thr_kwh} 元/kWh）</div></div>
+  </div>`;
+  const sc=s.scenarios;
+  document.getElementById('rBody').innerHTML=`
+  <div class="panel"><h3>三类零售套餐情景对比</h3><div class="hint">同覆盖率 ${s.coverage}、同批发成本口径下，不同零售定价方式的收益差异</div>
+    ${tbl(sc,[{t:'套餐',k:'label'},{t:'零售均价(元/MWh)',f:r=>fmt(r.retail_avg)},{t:'日均收益(万元)',f:r=>fmt(r.profit_per_day/1e4,2)},{t:'批零价差(元/kWh)',f:r=>fmt(r.spread_kwh,4)}])}
+  </div>
+  <div class="two">
+    <div class="panel"><h3>48 时段零售价 vs 批发结算价</h3><canvas id="c_rt1"></canvas>
+      <div class="legend"><span><i style="background:#2e5496"></i>零售价</span><span><i style="background:#c0392b"></i>现货结算价</span><span><i style="background:#1e7e34"></i>中长期分时价</span></div></div>
+    <div class="panel"><h3>逐日售电收益（万元）</h3><canvas id="c_rt2"></canvas></div>
+  </div>
+  <div class="panel"><h3>48 时段收益明细</h3>
+    <div class="scroll">${tbl(RETAIL.slot_profile,[{t:'时段',k:'period'},{t:'时间',k:'time'},{t:'电量(MWh)',f:r=>fmt(r.qty_mwh)},{t:'现货',f:r=>fmt(r.spot)},{t:'中长期',f:r=>fmt(r.ml_price)},{t:'零售价',f:r=>fmt(r.retail_price)},{t:'时段价差',f:r=>fmt(r.spread)}])}</div></div>
+  <div class="panel"><h3>逐日批零收益</h3>
+    <div class="scroll">${tbl(RETAIL.daily,[{t:'日期',k:'date'},{t:'电量(MWh)',f:r=>fmt(r.qty_mwh,0)},{t:'零售收入(万)',f:r=>fmt(r.retail_rev/1e4,1)},{t:'批发支出(万)',f:r=>fmt(r.wholesale_cost/1e4,1)},{t:'售电收益(万)',f:r=>fmt(r.profit/1e4,1)},{t:'价差(元/kWh)',f:r=>fmt(r.spread_kwh,4)}])}</div></div>`;
+  const sp=RETAIL.slot_profile, dd=RETAIL.daily;
+  chart('c_rt1',[{c:'#2e5496',data:sp.map(r=>r.retail_price)},{c:'#c0392b',data:sp.map(r=>r.spot)},{c:'#1e7e34',data:sp.map(r=>r.ml_price)}],sp.map(r=>r.time),{zero:true});
+  chart('c_rt2',[{c:dd[dd.length-1].profit>=0?'#1e7e34':'#c0392b',data:dd.map(r=>r.profit/1e4)}],dd.map(r=>r.date.slice(5)),{zero:true});
 }
 function renderStats(){
   const s=STATS.summary, daily=STATS.daily, sp=STATS.slot_profile;
@@ -411,6 +465,7 @@ function navInit(){
     if(b.dataset.s==='dam')renderDam();
     if(b.dataset.s==='d2')renderD2();
     if(b.dataset.s==='validate')renderValidate();
+    if(b.dataset.s==='retail')renderRetail();
     if(b.dataset.s==='overview')renderOverview();
     if(b.dataset.s==='forecast')renderForecast();
     if(b.dataset.s==='review')renderReview();
@@ -424,7 +479,7 @@ async function init(){
   document.getElementById('foot').innerHTML=`<b>免责声明：</b>${META.disclaimer}`;
   STATS=await (await fetch('/api/stats')).json();
   await load();
-  renderStats();renderDisclosure();renderRules();renderData();
+  renderStats();renderRetail();renderDisclosure();renderRules();renderData();
 }
 document.getElementById('risk').oninput=e=>document.getElementById('riskV').textContent=e.target.value;
 document.getElementById('cov').oninput=e=>document.getElementById('covV').textContent=fmt(e.target.value,2);
