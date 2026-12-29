@@ -454,6 +454,73 @@ def disclosure_drive(disclosure, df, risk=0.5, coverage=DEV_TARGET_DEFAULT):
             "d2_order": d2, "d2_summary": d2s, "forecast_metrics": fm}
 
 
+# ---------------------------------------------------------------------------
+# 8. 申报合规校验闸门（5.0 规则逐条红绿灯）
+# ---------------------------------------------------------------------------
+def validate_submission(bid_df, d2_df, d2s, max_load_mw=None):
+    """对日前 96 点报价单与 D-2 五档申报单做 5.0 规则逐条校验。
+
+    依据：现货细则第46/53/55条、中长期细则第29/53/59条、结算细则第92/93条。
+    返回逐条检查结果（pass/fail/warn）与总体是否可填报。
+    """
+    checks = []
+
+    def add(cat, name, ok, detail, level="hard"):
+        checks.append({"cat": cat, "name": name,
+                       "status": "通过" if ok else ("不通过" if level == "hard" else "提示"),
+                       "ok": bool(ok), "detail": detail, "level": level})
+
+    # ---- 日前报价单 ----
+    pts = sorted(bid_df["slot"].unique())
+    add("日前报价", "96 点全覆盖", len(pts) == DA_POINTS, f"实际 {len(pts)} 点（须 96 点，第33条）")
+    segs_ok = True; seg_max = 0
+    for i in pts:
+        n = int((bid_df["slot"] == i).sum()); seg_max = max(seg_max, n)
+        if n > DAM_BID_SEGMENTS: segs_ok = False
+    add("日前报价", "每点≤5 个负荷段", segs_ok, f"最多 {seg_max} 段（第53条）")
+    price_ok = bool(((bid_df["bid_price"] >= PRICE_FLOOR - 1e-6) &
+                     (bid_df["bid_price"] <= PRICE_CAP + 1e-6)).all())
+    add("日前报价", "报价在限价内", price_ok, f"[{PRICE_FLOOR:.0f}, {PRICE_CAP:.0f}] 元/MWh（第46条）")
+    qty_ok = bool((bid_df["qty_mw"] >= DAM_SEG_MIN_MW - 1e-6).all())
+    add("日前报价", "每段≥1MW", qty_ok, f"最小负荷区间 {DAM_SEG_MIN_MW}MW（第53条）")
+    mono_ok = True
+    for i in pts:
+        p = bid_df[bid_df["slot"] == i].sort_values("seg")["bid_price"].to_numpy()
+        if len(p) > 1 and np.any(np.diff(p) > 1e-6): mono_ok = False
+    add("日前报价", "随负荷增加单调非递增", mono_ok, "用电侧需求曲线，价格随量递减（第53条）")
+    if max_load_mw:
+        hi_ok = bool((bid_df["load_hi"] <= max_load_mw + 1e-6).all())
+        add("日前报价", "不超报装容量上限", hi_ok, f"上限 {max_load_mw} MW（第53条）")
+
+    # ---- D-2 申报单 ----
+    add("D-2申报", "48 时段全覆盖", len(d2_df) == ML_POINTS, f"实际 {len(d2_df)} 时段（须 48 时段，第53条）")
+    tier_bad = []
+    for _, r in d2_df.iterrows():
+        ts = r["tiers"]
+        if not ts: continue
+        if not (1 <= len(ts) <= ML_BID_TIERS): tier_bad.append((r["period"], "档数"))
+        ps = [t["price"] for t in ts]
+        if len(set(ps)) < len(ps): tier_bad.append((r["period"], "档位价相同"))
+        if any(t["qty"] < ML_TIER_MIN_MWH for t in ts): tier_bad.append((r["period"], "电量<0.001MWh"))
+        if any(t["price"] < D2_PRICE_FLOOR - 1e-6 or t["price"] > D2_PRICE_CAP + 1e-6 for t in ts):
+            tier_bad.append((r["period"], "价格越限"))
+    add("D-2申报", "1~5 档/档位价不同/电量≥0.001MWh/限价内",
+        len(tier_bad) == 0,
+        "全部合规" if not tier_bad else f"{len(tier_bad)} 处异常，例：{tier_bad[:3]}（第29/46条）")
+    add("D-2申报", "覆盖率在偏差安全带[80%,120%]",
+        d2s["in_dev_band"], f"执行后覆盖率 {d2s['coverage_after']:.3f}（结算细则第92/93条）")
+    add("D-2申报", "D-2 连续开市口径", True,
+        "标的 D~D+9 日 48 时段，每日开市起每 15 分钟集中出清（第53条）", level="soft")
+    add("合规", "人工复核后填报", True,
+        "本平台不提供自动登录代填；须授权交易员复核后在官方平台填报（零售细则第69~72条）", level="soft")
+
+    hard_fail = [c for c in checks if c["level"] == "hard" and not c["ok"]]
+    return {"checks": checks, "can_submit": len(hard_fail) == 0,
+            "hard_fail_count": len(hard_fail),
+            "pass_count": sum(1 for c in checks if c["ok"]),
+            "total": len(checks)}
+
+
 if __name__ == "__main__":
     import data_gen
     df = data_gen.generate()
@@ -464,5 +531,7 @@ if __name__ == "__main__":
     print("dam_bid rows:", len(bid), "summary:", bs)
     d2, d2s = d2_strategy(fc, df[df["date"] == d])
     print("d2 summary:", d2s)
+    v = validate_submission(bid, d2, d2s)
+    print("validate:", v["can_submit"], v["pass_count"], "/", v["total"])
     daily, sp, st = statistics(df)
     print("statistics:", st)
