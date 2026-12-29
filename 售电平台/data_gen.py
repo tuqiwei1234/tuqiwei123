@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""D 级合成演示数据生成（非真实行情），按江西 4.0 价格边界与净负荷逻辑构造。
+"""D 级合成演示数据生成（非真实行情），按江西 5.0 价格边界与净负荷逻辑构造。
 
 生成 30 天 × 96 点（15 分钟）的：
   - 代理用户负荷 load_mw
@@ -11,7 +11,7 @@
 """
 import numpy as np
 import pandas as pd
-from config import (DA_POINTS, PRICE_FLOOR, PRICE_CAP, SPOT_AVG_202510)
+from config import (DA_POINTS, PRICE_FLOOR, PRICE_CAP, BASE_PRICE)
 
 RNG = np.random.default_rng(20261228)
 
@@ -69,8 +69,8 @@ def generate(days=30, start="2026-12-01", base_load_mw=820.0):
         net_norm = (net - net.min()) / max(net.max() - net.min(), 1e-6)
         dam = _price_from_netload(net_norm, seed, is_rt=False)
         rt = _price_from_netload(net_norm, seed + 50000, is_rt=True)
-        # 中长期持仓：覆盖约 78% 负荷，按半小时阶梯（每 2 点一值）
-        hold = 0.78 * load * rng.uniform(0.96, 1.02)
+        # 中长期持仓：覆盖约 100% 负荷（落在 5.0 偏差安全带 80%~120% 中央），按半小时阶梯
+        hold = 1.00 * load * rng.uniform(0.94, 1.06)
         hold = np.repeat(hold.reshape(-1, 2).mean(axis=1), 2)
         for i in range(DA_POINTS):
             hh, mm = divmod(i * 15, 60)
