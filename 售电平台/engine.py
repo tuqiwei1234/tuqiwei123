@@ -521,6 +521,146 @@ def validate_submission(bid_df, d2_df, d2s, max_load_mw=None):
             "total": len(checks)}
 
 
+# ---------------------------------------------------------------------------
+# 9. 批零价差与零售套餐收益测算（结算细则第74条，A）
+# ---------------------------------------------------------------------------
+def retail_profit(df, coverage=DEV_TARGET_DEFAULT, retail_price=450.0,
+                  plan="fixed", curve="代理工商业", month_key="2026-03",
+                  markup=0.08, service_fee=30.0, surplus_share=0.2):
+    """售电收益 = 零售市场收入 − 批发市场支出（结算细则第74条）。
+
+    批发侧（5.0 差价合约口径）：
+      - 现货全电量按现货价结算（售电公司日前按日前出清价、实时按统一结算点电价，
+        结算细则第10条），最小结算单位半小时（第11条）→ 以 48 时段半小时均价近似
+      - 中长期为差价合约：合同电量按分时合同价（年度均价×48时段浮动系数，议题2），
+        敞口部分按现货价 → 批发支出 = Σ Q_ml·P_ml + Σ (Q−Q_ml)·P_spot
+    零售侧（结算细则第74条 / AGENT_SPLIT）：
+      - 固定价套餐 fixed：全天统一零售价 retail_price
+      - 峰谷分时 tou：按 48 时段典型负荷权重分峰平谷（峰1.35/平1.0/谷0.70）
+      - 指数联动 index：P_spot×(1+markup) + service_fee（挂钩现货、锁定批零价差）
+    收益分享：批零价差超阈值的部分按 surplus_share 与用户分享（第74条/零售细则）。
+    """
+    coverage = float(np.clip(coverage, DEV_BAND_LOW, DEV_BAND_HIGH))
+    coef = float_coef(month_key)
+    w_curve = typical_curve(curve, 1)
+    dates = sorted(df["date"].unique())
+    contract_avg = BASE_PRICE
+    # 峰平谷分段（按典型曲线权重排序：前 1/3 谷、中段平、后 1/3 峰）
+    order = np.argsort(w_curve)
+    tou_mult = np.ones(ML_POINTS)
+    tou_mult[order[:16]] = 0.70       # 谷
+    tou_mult[order[32:]] = 1.35       # 峰
+
+    daily = []
+    for d in dates:
+        sub = df[df["date"] == d].sort_values("slot")
+        q = (sub.groupby(sub["slot"] // 2)["load_mw"].mean().to_numpy() * 0.5)  # MWh/半小时
+        p_spot = sub.groupby(sub["slot"] // 2)["rt_price"].mean().to_numpy()
+        p_dam = sub.groupby(sub["slot"] // 2)["dam_price"].mean().to_numpy()
+        p_ml = contract_avg * coef[:len(q)]
+        q_ml = q * coverage
+        # 批发支出（差价合约）
+        ws_ml = float(np.sum(q_ml * p_ml))
+        ws_spot = float(np.sum(np.maximum(q - q_ml, 0) * p_spot))
+        # 覆盖>1 时多签合同按现货回购（敞口反向）
+        if coverage > 1.0:
+            ws_spot -= float(np.sum((q_ml - q) * p_spot))
+        wholesale = ws_ml + ws_spot
+        # 零售价
+        if plan == "tou":
+            p_ret = retail_price * tou_mult[:len(q)]
+        elif plan == "index":
+            p_ret = np.clip(p_spot * (1 + markup) + service_fee, PRICE_FLOOR, PRICE_CAP)
+        else:
+            p_ret = np.full(len(q), retail_price)
+        retail_rev = float(np.sum(q * p_ret))
+        profit = retail_rev - wholesale
+        q_sum = float(np.sum(q))
+        retail_avg = retail_rev / max(q_sum, 1e-6)
+        wholesale_avg = wholesale / max(q_sum, 1e-6)
+        spread = retail_avg - wholesale_avg
+        daily.append({
+            "date": d, "qty_mwh": round(q_sum, 1),
+            "retail_rev": round(retail_rev, 0), "wholesale_cost": round(wholesale, 0),
+            "ws_ml": round(ws_ml, 0), "ws_spot": round(ws_spot, 0),
+            "profit": round(profit, 0), "retail_avg": round(retail_avg, 1),
+            "wholesale_avg": round(wholesale_avg, 1), "spread": round(spread, 1),
+            "spread_kwh": round(spread / 1000, 4),
+            "coverage": round(coverage, 3),
+        })
+    dd = pd.DataFrame(daily)
+    # 48 时段均价剖面（全样本）
+    q_all = (df.groupby(df["slot"] // 2)["load_mw"].mean().to_numpy() * 0.5)
+    ps_all = df.groupby(df["slot"] // 2)["rt_price"].mean().to_numpy()
+    pd_all = df.groupby(df["slot"] // 2)["dam_price"].mean().to_numpy()
+    pml_all = contract_avg * coef[:ML_POINTS]
+    if plan == "tou":
+        pret_all = retail_price * tou_mult
+    elif plan == "index":
+        pret_all = np.clip(ps_all * (1 + markup) + service_fee, PRICE_FLOOR, PRICE_CAP)
+    else:
+        pret_all = np.full(ML_POINTS, retail_price)
+    slot_rows = []
+    for b in range(ML_POINTS):
+        q = q_all[b]; qml = q * coverage
+        wcost = qml * pml_all[b] + (q - qml) * ps_all[b]
+        rrev = q * pret_all[b]
+        slot_rows.append({
+            "period": b + 1, "time": SLOT_LABELS[b],
+            "qty_mwh": round(q, 1), "spot": round(float(ps_all[b]), 1),
+            "dam": round(float(pd_all[b]), 1), "ml_price": round(float(pml_all[b]), 1),
+            "retail_price": round(float(pret_all[b]), 1),
+            "wholesale_cost": round(float(wcost), 0), "retail_rev": round(float(rrev), 0),
+            "spread": round(float(pret_all[b] - (qml * pml_all[b] + (q - qml) * ps_all[b]) / max(q, 1e-6)), 1),
+        })
+    sp = pd.DataFrame(slot_rows)
+    tot_q = float(dd["qty_mwh"].sum())
+    tot_rev = float(dd["retail_rev"].sum()); tot_cost = float(dd["wholesale_cost"].sum())
+    tot_profit = tot_rev - tot_cost
+    spread_avg = (tot_rev - tot_cost) / max(tot_q, 1e-6)
+    # 超额收益分享阈值：批零价差 > 0.05 元/kWh（50 元/MWh）的部分按 share 分享
+    surplus_thr = 50.0
+    surplus = max(spread_avg - surplus_thr, 0.0) * tot_q * surplus_share
+    # 三套餐情景对比（同覆盖率、同批发成本）
+    scen = []
+    for pm, label in [("fixed", "固定价"), ("tou", "峰谷分时"), ("index", "现货指数联动")]:
+        if pm == "fixed":
+            pr = retail_price * w_curve * 0 + retail_price
+        elif pm == "tou":
+            pr = retail_price * tou_mult
+        else:
+            pr = np.clip(ps_all * (1 + markup) + service_fee, PRICE_FLOOR, PRICE_CAP)
+        rrev = float(np.sum(q_all * pr))
+        wcost = float(np.sum(q_all * coverage * pml_all + np.maximum(q_all - q_all * coverage, 0) * ps_all))
+        if coverage > 1.0:
+            wcost -= float(np.sum((q_all * coverage - q_all) * ps_all))
+        pf = rrev - wcost
+        spd = pf / max(float(np.sum(q_all)), 1e-6)
+        scen.append({"plan": pm, "label": label, "retail_avg": round(rrev / max(float(np.sum(q_all)), 1e-6), 1),
+                     "retail_rev": round(rrev, 0), "wholesale_cost": round(wcost, 0),
+                     "profit_per_day": round(pf / len(dates), 0),
+                     "spread_kwh": round(spd / 1000, 4)})
+    summary = {
+        "plan": plan, "plan_label": {"fixed": "固定价", "tou": "峰谷分时", "index": "现货指数联动"}[plan],
+        "coverage": coverage, "curve": curve, "month_key": month_key,
+        "retail_price": retail_price, "contract_avg": contract_avg,
+        "markup": markup, "service_fee": service_fee,
+        "days": len(dates), "qty_mwh": round(tot_q, 0),
+        "retail_rev": round(tot_rev, 0), "wholesale_cost": round(tot_cost, 0),
+        "profit": round(tot_profit, 0), "profit_per_day": round(tot_profit / len(dates), 0),
+        "retail_avg": round(tot_rev / max(tot_q, 1e-6), 1),
+        "wholesale_avg": round(tot_cost / max(tot_q, 1e-6), 1),
+        "spread": round(spread_avg, 1), "spread_kwh": round(spread_avg / 1000, 4),
+        "margin_pct": round(tot_profit / max(tot_rev, 1e-6) * 100, 2),
+        "surplus_share": surplus_share, "surplus_thr_kwh": surplus_thr / 1000,
+        "surplus_to_user": round(surplus, 0), "profit_after_share": round(tot_profit - surplus, 0),
+        "scenarios": scen,
+        "rule": "售电收益 = 零售市场收入 − 批发市场支出（结算细则第74条，A）",
+        "source": "D 级合成演示数据，非真实经营数据",
+    }
+    return dd, sp, summary
+
+
 if __name__ == "__main__":
     import data_gen
     df = data_gen.generate()
