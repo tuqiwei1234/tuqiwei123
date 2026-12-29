@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>江西售电 D-2 购电决策台</title>
+<title>江西售电 D-2 购电决策台 · 5.0</title>
 <style>
-:root{--navy:#1f3864;--blue:#2e5496;--accent:#c00000;--bg:#f5f7fb;--card:#ffffff;--line:#e2e8f0;--text:#1f2937;--muted:#6b7280;--green:#1e7e34;--amber:#b45309;--red:#c0392b}
+:root{--navy:#1f3864;--blue:#2e5496;--accent:#c00000;--bg:#f5f7fb;--card:#fff;--line:#e2e8f0;--text:#1f2937;--muted:#6b7280;--green:#1e7e34;--amber:#b45309;--red:#c0392b}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
 header{background:linear-gradient(100deg,var(--navy),var(--blue));color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -17,14 +17,14 @@ header .sub{font-size:12px;opacity:.86;margin-top:4px}
 .ctrl select,.ctrl input[type=range]{font-family:inherit}
 .ctrl select{padding:4px 8px;border-radius:4px;border:none;background:#fff;color:var(--navy)}
 nav{background:#fff;border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:5}
-nav button{background:none;border:none;border-bottom:3px solid transparent;padding:13px 16px;cursor:pointer;color:var(--muted);font-size:14px;font-family:inherit;white-space:nowrap}
+nav button{background:none;border:none;border-bottom:3px solid transparent;padding:13px 14px;cursor:pointer;color:var(--muted);font-size:14px;font-family:inherit;white-space:nowrap}
 nav button.on{color:var(--navy);border-bottom-color:var(--blue);font-weight:700}
 main{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
 .sec{display:none}.sec.on{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
 .card .k{font-size:12px;color:var(--muted)}
-.card .v{font-size:23px;font-weight:700;color:var(--navy);margin-top:6px}
+.card .v{font-size:22px;font-weight:700;color:var(--navy);margin-top:6px}
 .card .v small{font-size:12px;font-weight:400;color:var(--muted)}
 .card .d{font-size:11px;color:var(--muted);margin-top:6px}
 .pos{color:var(--green)!important}.neg{color:var(--red)!important}
@@ -44,373 +44,374 @@ tr:nth-child(even){background:#fafbfd}
 .t-buy{background:#fde8e8;color:#c0392b}.t-cover{background:#e8f3fd;color:#2e5496}.t-neg{background:#e6f4ea;color:#1e7e34}.t-hold{background:#fff3e0;color:#b45309}.t-sell{background:#f3e8ff;color:#7c3aed}
 .note{background:#fff8e6;border-left:3px solid #d9a441;padding:10px 14px;font-size:12px;color:#7a5b1e;border-radius:4px;margin:12px 0}
 .warn{background:#fdeeee;border-left:3px solid var(--accent);padding:10px 14px;font-size:12px;color:#8a2b2b;border-radius:4px;margin:12px 0}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
 .kv .k{color:var(--muted)}
 .lvl{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:700;margin-right:6px}
-.lA{background:#e6f4ea;color:#1e7e34}.lB{background:#e8f3fd;color:#2e5496}.lC{background:#fff3e0;color:#b45309}.lD{background:#fdeeee;color:#c0392b}
+.lA{background:#e6f4ea;color:#1e7e34}.lB{background:#e8f3fd;color:#2e5496}.lD{background:#fdeeee;color:#c0392b}
 .foot{font-size:11px;color:var(--muted);line-height:1.7;padding:14px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:18px}
 .btn{background:var(--blue);color:#fff;border:none;padding:7px 14px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:13px}
 .btn:hover{background:var(--navy)}
 .btn.sec-btn{background:#eef3fb;color:var(--navy);border:1px solid #c9d7ee}
-input[type=file]{font-size:12px}
+input[type=file],textarea,input[type=text]{font-size:12px;font-family:inherit}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
+.formrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.formrow label{font-size:12px;color:var(--muted)}
+.formrow select,.formrow input[type=text]{padding:5px 8px;border:1px solid var(--line);border-radius:4px}
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>江西售电 D-2 购电决策台 <span class="badge">江西 4.0 规则</span><span class="badge" id="srcBadge">D 级合成数据</span></h1>
-    <div class="sub">市场预测分析 → 现货购电策略 → D-2 交易策略 → 复盘归因 ｜ 售电公司购电侧</div>
+    <h1>江西售电 D-2 购电决策台 <span class="badge">5.0 规则 · 2027-01-01 施行</span><span class="badge" id="srcBadge">D 级合成数据</span></h1>
+    <div class="sub">信息披露 → 市场预测 → 日前报价单 / D-2 申报单 → 统计分析 → 复盘归因 ｜ 售电公司购电侧</div>
   </div>
   <div class="ctrl">
     <label>交易日 <select id="dateSel"></select></label>
     <label>风险厌恶 <input id="risk" type="range" min="0" max="1" step="0.1" value="0.5"><span id="riskV">0.5</span></label>
-    <label>D-2 目标覆盖率 <input id="cov" type="range" min="0.6" max="0.98" step="0.01" value="0.85"><span id="covV">0.85</span></label>
+    <label>目标覆盖率 <input id="cov" type="range" min="0.8" max="1.2" step="0.01" value="1.0"><span id="covV">1.00</span></label>
     <button class="btn" onclick="load()">刷新决策</button>
-    <button class="btn sec-btn" onclick="exportXls()">导出 Excel</button>
+    <button class="btn sec-btn" onclick="exportXls()">导出申报单 Excel</button>
   </div>
 </header>
 <nav id="nav">
   <button class="on" data-s="overview">总览</button>
   <button data-s="forecast">市场预测</button>
-  <button data-s="spot">现货策略</button>
-  <button data-s="d2">D-2 交易</button>
+  <button data-s="dam">日前报价单</button>
+  <button data-s="d2">D-2 申报单</button>
+  <button data-s="stats">数据统计/分析</button>
+  <button data-s="disclosure">信息披露驱动</button>
   <button data-s="review">复盘归因</button>
-  <button data-s="rules">江西 4.0 规则</button>
-  <button data-s="data">数据与导入</button>
+  <button data-s="rules">江西 5.0 规则</button>
+  <button data-s="data">数据管理</button>
 </nav>
 <main>
-<!-- 总览 -->
-<section class="sec on" id="overview">
-  <div class="cards" id="ovCards"></div>
-  <div class="panel">
-    <h3>当日 96 点电价预测与现货敞口</h3>
-    <div class="hint" id="ovHint"></div>
-    <canvas id="cOv"></canvas>
-    <div class="legend"><span><i style="background:#2e5496"></i>实时电价预测(元/MWh)</span><span><i style="background:#c0392b"></i>现货净购入(MW,右轴)</span><span><i style="background:#1e7e34"></i>中长期持仓(右轴)</span></div>
-  </div>
-  <div class="note" id="ovNote"></div>
-</section>
 
-<!-- 市场预测 -->
-<section class="sec" id="forecast">
-  <div class="cards" id="fcCards"></div>
-  <div class="panel">
-    <h3>电价概率预测（P10 / P50 / P90）与负价、尖峰信号</h3>
-    <div class="hint">参考 price_forecast 的净负荷特征、负价识别与尖峰捕捉思路；P10–P90 为区间带（参考 epftoolbox / PriceFM）。</div>
-    <canvas id="cPrice"></canvas>
-    <div class="legend"><span><i style="background:#9db9e6"></i>P10–P90 区间</span><span><i style="background:#2e5496"></i>P50 预测</span><span><i style="background:#c0392b"></i>当日实际</span><span><i style="background:#1e7e34"></i>0 元/MWh 线</span></div>
-  </div>
-  <div class="panel">
-    <h3>负荷与净负荷预测</h3>
-    <div class="hint">净负荷 = 负荷 − 风电 − 光伏；午间光伏大发压低净负荷，是负价窗口的核心来源。</div>
-    <canvas id="cLoad"></canvas>
-    <div class="legend"><span><i style="background:#2e5496"></i>负荷预测</span><span><i style="background:#1e7e34"></i>净负荷</span><span><i style="background:#b45309"></i>负荷 P10–P90</span></div>
-  </div>
-</section>
-
-<!-- 现货策略 -->
-<section class="sec" id="spot">
-  <div class="cards" id="spCards"></div>
-  <div class="panel">
-    <h3>中长期持仓曲线分解优化 + 现货敞口</h3>
-    <div class="hint">已签中长期总电量固定，按预测电价高低把持仓更多分配到高价时段、让现货敞口落在低价/负价窗口，降低综合购电均价。</div>
-    <canvas id="cSp"></canvas>
-    <div class="legend"><span><i style="background:#2e5496"></i>负荷预测</span><span><i style="background:#1e7e34"></i>优化后持仓</span><span><i style="background:#c0392b"></i>现货净购入</span><span><i style="background:#b45309"></i>预测电价(右轴)</span></div>
-  </div>
-  <div class="panel">
-    <h3>分时段购电动作（96 点）</h3>
-    <div class="scroll"><table id="tSp"></table></div>
-  </div>
-</section>
-
-<!-- D-2 -->
-<section class="sec" id="d2">
-  <div class="cards" id="d2Cards"></div>
-  <div class="warn" id="d2Warn"></div>
-  <div class="panel">
-    <h3>D-2 交易策略（半小时 48 时段 · 江西 D-2 窗口）</h3>
-    <div class="hint">江西 4.0：中长期 D-2 时段下限 0 元/MWh、上限与现货上限一致（A 级）。按目标覆盖率计算补仓/减仓，报价不高于预测现货价的 92% 且落在 [0, D-2 上限]。</div>
-    <canvas id="cD2"></canvas>
-    <div class="legend"><span><i style="background:#2e5496"></i>预测负荷</span><span><i style="background:#1e7e34"></i>已有持仓</span><span><i style="background:#c0392b"></i>D-2 补仓量</span></div>
-  </div>
-  <div class="panel">
-    <h3>D-2 申报建议明细</h3>
-    <div class="scroll"><table id="tD2"></table></div>
-  </div>
-</section>
-
-<!-- 复盘归因 -->
-<section class="sec" id="review">
-  <div class="cards" id="rvCards"></div>
-  <div class="panel">
-    <h3>偏差归因框架</h3>
-    <div class="hint">区分「负荷预测偏差成本」与「价格预测偏差成本」，并把策略综合购电均价与平均分解、全现货基准对比。</div>
-    <div id="rvBody"></div>
-  </div>
-  <div class="panel">
-    <h3>多日复盘趋势（综合均价 vs 全现货）</h3>
-    <canvas id="cRv"></canvas>
-    <div class="legend"><span><i style="background:#2e5496"></i>策略均价</span><span><i style="background:#c0392b"></i>全现货均价</span></div>
-  </div>
-</section>
-
-<!-- 规则 -->
-<section class="sec" id="rules">
-  <div class="panel"><h3>制度底座与市场状态</h3><div id="ruleTop"></div></div>
-  <div class="panel"><h3>关键参数（来源分级）</h3><div id="ruleParams"></div></div>
-  <div class="panel"><h3>来源级别说明</h3><div id="ruleLevels"></div></div>
-  <div class="warn" id="ruleWarn"></div>
-</section>
-
-<!-- 数据 -->
-<section class="sec" id="data">
-  <div class="panel">
-    <h3>当前数据集</h3>
-    <div id="dataInfo"></div>
-    <div class="note">导入真实数据 CSV 需含列：<code>date, slot(0-95), load_mw, rt_price</code>；可选 <code>dam_price, net_load_mw, holdings_mw, wind_mw, solar_mw</code>（缺失将按口径补齐）。导入后覆盖当前演示数据，可随时恢复合成样例。</div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <input type="file" id="csvFile" accept=".csv">
-      <button class="btn" onclick="upload()">导入 CSV</button>
-      <button class="btn sec-btn" onclick="resetData()">恢复合成样例</button>
-    </div>
-  </div>
-</section>
+<section class="sec on" id="overview"></section>
+<section class="sec" id="forecast"></section>
+<section class="sec" id="dam"></section>
+<section class="sec" id="d2"></section>
+<section class="sec" id="stats"></section>
+<section class="sec" id="disclosure"></section>
+<section class="sec" id="review"></section>
+<section class="sec" id="rules"></section>
+<section class="sec" id="data"></section>
 
 <div class="foot" id="foot"></div>
 </main>
 <script>
-let META={}, DATA={};
-const $=id=>document.getElementById(id);
-const fmt=(x,d=1)=>Number(x).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
-
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
-  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); $(''+b.dataset.s).classList.add('on');
-  if(b.dataset.s==='review'&&DATA.date) loadTrend();
-});
-
-function card(k,v,d,cls=''){return `<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="d">${d||''}</div></div>`;}
-
-async function init(){
-  META=await (await fetch('/api/meta')).json();
-  const sel=$('dateSel'); sel.innerHTML=META.dates.map(d=>`<option value="${d}">${d}</option>`).join('');
-  sel.value=META.default_date;
-  $('risk').oninput=e=>$('riskV').textContent=e.target.value;
-  $('cov').oninput=e=>$('covV').textContent=Number(e.target.value).toFixed(2);
-  renderMeta(); await load();
+let META={}, OV=null, STATS=null;
+const fmt=(x,d=1)=>Number(x).toFixed(d);
+const tag=(cls,t)=>`<span class="tag ${cls}">${t}</span>`;
+const actionCls=a=>a.includes('负价')?'t-neg':a.includes('补仓')||a.includes('多买')||a.includes('补购')?'t-buy':a.includes('减仓')||a.includes('覆盖')?'t-cover':'t-hold';
+function tbl(rows,cols){
+  if(!rows||!rows.length) return '<div class="hint">无数据</div>';
+  let h='<div class="scroll"><table><thead><tr>'+cols.map(c=>`<th>${c.t}</th>`).join('')+'</tr></thead><tbody>';
+  for(const r of rows){h+='<tr>'+cols.map(c=>{
+    let v=c.f?c.f(r):r[c.k];
+    if(v===undefined||v===null) v='';
+    return `<td>${v}</td>`;
+  }).join('')+'</tr>';}
+  return h+'</tbody></table></div>';
 }
-function renderMeta(){
-  $('srcBadge').textContent=META.source.includes('D 级')?'D 级合成数据':'真实导入数据';
-  $('ovNote').innerHTML=`<b>口径提示：</b>${META.spot_status}；${META.model_note}`;
-  $('d2Warn').innerHTML=`<b>风控与合规：</b>${META.deviation_assess}。${META.retail_surplus_share}。${META.agent_split}。`;
-  $('ruleTop').innerHTML=`<div class="kv">
-    <div class="k">规则底座</div><div>${META.rule_version}（2025-10-01 执行）</div>
-    <div class="k">现货状态</div><div>${META.spot_status}</div>
-    <div class="k">结算方式</div><div>${META.settlement}</div>
-    <div class="k">建模粒度</div><div>${META.model_note}</div>
-    <div class="k">偏差考核</div><div>${META.deviation_assess}</div>
-  </div>`;
-  const L=(t,v,cl)=>`<span class="lvl ${cl}">${t}</span>${v}`;
-  $('ruleParams').innerHTML=`<div class="kv">
-    <div class="k">现货申报/出清限价</div><div>${L('B/C','−0.1 ~ 1.2 元/kWh（−100 ~ 1200 元/MWh）；下限 B 级，上限 C 级转载口径待省级正式文本核对','lC')}</div>
-    <div class="k">中长期 D-2 价格</div><div>${L('A','下限 0 元/MWh，上限与省内现货上限一致','lA')}</div>
-    <div class="k">实时出清周期</div><div>${L('A','5 分钟（由 15 分钟缩短），日内策略需细化','lA')}</div>
-    <div class="k">中长期最小周期</div><div>${L('A','半小时、最小电量 1 度电；支持自定义/典型曲线','lA')}</div>
-    <div class="k">机制电价竞价限价</div><div>${L('B/C','0.24 ~ 0.379 元/kWh（面向 2027 投产项目，非现货限价）','lB')}</div>
-    <div class="k">零售超额收益分享</div><div>${L('A','4.0 规则建立分享机制与账号实名认证','lA')}</div>
-    <div class="k">代理购电</div><div>${L('A','代理工商业与代理居民农业分开申报结算、盈亏分担不同','lA')}</div>
-    <div class="k">2025-10 出清均价</div><div>${L('B','0.37 元/kWh，同比 −14.51%（单月口径）','lB')}</div>
-  </div>`;
-  $('ruleLevels').innerHTML=Object.entries(META.source_levels).map(([k,v])=>`<div>${L(k,v,'l'+k)}</div>`).join('');
-  $('ruleWarn').innerHTML=`<b>红线：</b>江西现货仍为连续结算试运行、未转正；0.24–0.379 是机制电价竞价限价而非现货价；不得套用广东、山东、青海等邻省限价或偏差考核口径。所有规则以江西电力交易中心正式文件为准。`;
-  $('foot').innerHTML=`<b>免责声明：</b>${META.disclaimer}<br><b>借鉴来源：</b>price_forecast（电价预测/负价/尖峰/回测）· epftoolbox / PriceFM（概率预测）· energy-skills《江西电力市场》《售电零售与风险专家》《现货报价量化专家》· nexa-bidkit（曲线构造与申报校验范式）。`;
-}
-
-async function load(){
-  const date=$('dateSel').value, risk=$('risk').value, cov=$('cov').value;
-  DATA=await (await fetch(`/api/overview?date=${date}&risk=${risk}&coverage=${cov}`)).json();
-  renderAll();
-}
-function renderAll(){
-  const d=DATA, fc=d.forecast, ss=d.spot_summary, d2s=d.d2_summary, at=d.attribution;
-  const negPts=fc.filter(r=>r.neg_price_signal).length, spikePts=fc.filter(r=>r.spike_signal).length;
-  $('ovCards').innerHTML=
-    card('策略综合购电均价',fmt(ss.avg_price_strategy)+' <small>元/MWh</small>',`全现货 ${fmt(ss.avg_price_all_spot)} ｜ 平均分解 ${fmt(ss.avg_price_base)}`,'pos')
-   +card('较全现货节省',fmt(ss.save_vs_all_spot/1000,1)+' <small>千元</small>','较平均分解 '+fmt(ss.save_vs_base/1000,1)+' 千元','pos')
-   +card('D-2 补仓时段',d2s.buy_periods+' <small>/48</small>',`目标覆盖率 ${fmt(d2s.target_coverage*100,0)}% → 达 ${fmt(d2s.coverage_after*100,1)}%`)
-   +card('负价 / 尖峰信号',negPts+' / '+spikePts+' <small>点</small>','午间光伏大发 / 晚峰脉冲');
-  $('ovHint').textContent=`${d.date} ｜ 风险厌恶 ${$('risk').value} ｜ D-2 目标覆盖率 ${Number($('cov').value).toFixed(2)} ｜ 电价单位 元/MWh，电量单位 MW`;
-
-  const fm=d.forecast_metrics||{};
-  $('fcCards').innerHTML=
-    card('电价预测 MAE',fm.mae!=null?fmt(fm.mae):'—','样本外 '+fm.eval_date+' ｜ RMSE '+(fm.rmse!=null?fmt(fm.rmse):'—'))
-   +card('电价预测 MAPE',fm.mape!=null?fmt(fm.mape)+'%':'—','含负价/尖峰的绝对百分比误差')
-   +card('负价信号点',negPts,'预测 P90 < 0 元/MWh','pos')
-   +card('尖峰信号点',spikePts,'预测 P50 > 900 元/MWh','neg');
-
-  $('spCards').innerHTML=
-    card('持仓分解均价',fmt(ss.hold_price)+' <small>元/MWh</small>','已签中长期锁价水平（演示口径）')
-   +card('策略综合均价',fmt(ss.avg_price_strategy)+' <small>元/MWh</small>','较平均分解省 '+fmt(ss.avg_price_base-ss.avg_price_strategy)+' 元/MWh','pos')
-   +card('中长期总持仓',fmt(ss.E_hold/1000,1)+' <small>千MWh</small>','总电量固定，仅做曲线分解优化')
-   +card('现货多买时段',d.spot.filter(r=>r.action==='现货多买'||r.action==='负价超买').length+' <small>/96</small>','低价/负价窗口优先走现货');
-
-  $('d2Cards').innerHTML=
-    card('D-2 净补仓',fmt(d2s.net_buy_mw,1)+' <small>MW</small>',`补仓 ${d2s.buy_periods} 段 / 减仓 ${d2s.sell_periods} 段`)
-   +card('预计申报金额',fmt(d2s.cost_est/1000,1)+' <small>千元</small>','按各时段建议报价估算')
-   +card('成交后覆盖率',fmt(d2s.coverage_after*100,1)+'%',`目标 ${fmt(d2s.target_coverage*100,0)}%`)
-   +card('D-2 价格区间',fmt(d2s.d2_floor,0)+' ~ '+fmt(d2s.d2_cap,0),'元/MWh，下限 0、上限联动现货（A）');
-
-  $('rvCards').innerHTML=
-    card('负荷预测 MAPE',fmt(at.load_mape,2)+'%',`MAE ${fmt(at.load_mae_mw)} MW`)
-   +card('电价预测 MAPE',fmt(at.price_mape,2)+'%',`MAE ${fmt(at.price_mae)} 元/MWh`)
-   +card('负荷偏差成本',fmt(at.dev_cost_k,1)+' <small>千元</small>','预测偏差 × 实时价','neg')
-   +card('策略较全现货',fmt(at.save_vs_all_spot/1000,1)+' <small>千元</small>','事后实际价检验','pos');
-
-  $('rvBody').innerHTML=`<div class="kv">
-    <div class="k">综合购电均价</div><div>策略 <b>${fmt(at.avg_price_strategy)}</b> ｜ 平均分解 ${fmt(at.avg_price_base)} ｜ 全现货 ${fmt(at.avg_price_all_spot)}（元/MWh）</div>
-    <div class="k">负荷偏差成本</div><div>${fmt(at.dev_cost_k,1)} 千元（负荷预测误差 × 当日实时价，正值=多买超支）</div>
-    <div class="k">价格偏差成本</div><div>${fmt(at.price_cost_k,1)} 千元（价格预测误差 × 现货敞口）</div>
-    <div class="k">策略增益</div><div>较平均分解 ${fmt(at.save_vs_base/1000,1)} 千元；较全现货 ${fmt(at.save_vs_all_spot/1000,1)} 千元</div>
-  </div><div class="note">归因基于 D 级合成数据的样本外检验，用于验证方法论与流程；真实偏差考核口径以江西省级细则为准（当前待核实）。</div>`;
-
-  drawOverview(); drawPrice(); drawLoad(); drawSpot(); drawD2();
-  tableSpot(); tableD2();
-}
-function tagCls(a){return a==='负价超买'?'t-neg':a==='现货多买'?'t-buy':a==='持仓覆盖'?'t-cover':'t-hold';}
-
-function tableSpot(){
-  const rows=DATA.spot;
-  let h='<tr><th>时段</th><th>负荷预测</th><th>优化持仓</th><th>现货敞口</th><th>电价预测</th><th>动作</th><th>现货购入</th></tr>';
-  h+=rows.map(r=>`<tr><td>${r.time}</td><td>${fmt(r.load_fc)}</td><td>${fmt(r.holdings)}</td><td>${fmt(r.exposure)}</td><td>${fmt(r.rt_fc)}</td><td><span class="tag ${tagCls(r.action)}">${r.action}</span></td><td>${fmt(r.spot_buy)}</td></tr>`).join('');
-  $('tSp').innerHTML=h;
-}
-function tableD2(){
-  const rows=DATA.d2;
-  let h='<tr><th>时段</th><th>预测负荷</th><th>已有持仓</th><th>目标量</th><th>缺口</th><th>电价预测</th><th>建议报价</th><th>动作</th><th>数量(MW)</th></tr>';
-  h+=rows.map(r=>`<tr><td>${r.time}</td><td>${fmt(r.load_fc)}</td><td>${fmt(r.holdings)}</td><td>${fmt(r.target)}</td><td>${fmt(r.gap)}</td><td>${fmt(r.rt_fc)}</td><td>${fmt(r.bid_price)}</td><td><span class="tag ${r.action==='D-2补仓'?'t-buy':r.action==='D-2减仓'?'t-sell':'t-hold'}">${r.action}</span></td><td>${fmt(r.qty_mw)}</td></tr>`).join('');
-  $('tD2').innerHTML=h;
-}
-
-// 通用折线/面积图
-function chart(canvasId, series, opt={}){
-  const cv=$(canvasId); if(!cv)return;
+function chart(id,series,labels,opts={}){
+  const cv=document.getElementById(id); if(!cv) return;
   const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   cv.width=W*dpr; cv.height=H*dpr; const g=cv.getContext('2d'); g.scale(dpr,dpr);
   g.clearRect(0,0,W,H);
-  const pad={l:52,r:opt.rightAxis?52:16,t:16,b:28}, pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
-  let all=[]; series.forEach(s=>s.data.forEach(v=>{if(v!=null&&isFinite(v))all.push(v)}));
-  let min=opt.min!=null?opt.min:Math.min(...all), max=opt.max!=null?opt.max:Math.max(...all);
-  if(max-min<1e-6){max+=1;min-=1}
-  const y=v=>pad.t+ph-(v-min)/(max-min)*ph;
-  const x=i=>pad.l+(i/Math.max(series[0].data.length-1,1))*pw;
-  // 网格
-  g.strokeStyle='#eef1f6';g.lineWidth=1;g.fillStyle='#9aa3b2';g.font='11px sans-serif';
-  for(let k=0;k<=4;k++){const yy=pad.t+ph*k/4;g.beginPath();g.moveTo(pad.l,yy);g.lineTo(W-pad.r,yy);g.stroke();
-    g.textAlign='right';g.fillText(fmt(max-(max-min)*k/4,0),pad.l-6,yy+4);}
-  if(opt.zeroLine&&min<0&&max>0){g.strokeStyle='#1e7e34';g.setLineDash([4,3]);g.beginPath();g.moveTo(pad.l,y(0));g.lineTo(W-pad.r,y(0));g.stroke();g.setLineDash([]);}
-  // 面积带
-  series.filter(s=>s.band).forEach(s=>{
-    const hi=s.band[1],lo=s.band[0];
-    g.fillStyle=s.color+'22';g.beginPath();
-    hi.forEach((v,i)=>{if(i===0)g.moveTo(x(i),y(v));else g.lineTo(x(i),y(v))});
-    for(let i=lo.length-1;i>=0;i--)g.lineTo(x(i),y(lo[i]));
-    g.closePath();g.fill();
+  const pad={l:46,r:16,t:14,b:26}; const pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
+  let mn=opts.min!==undefined?opts.min:Infinity, mx=opts.max!==undefined?opts.max:-Infinity;
+  for(const s of series) for(const v of s.data){ if(v===null||v===undefined) continue; mn=Math.min(mn,v); mx=Math.max(mx,v); }
+  if(!isFinite(mn)){mn=0;mx=1;} if(mn===mx){mn-=1;mx+=1;}
+  const X=i=>pad.l+pw*(i/Math.max(1,labels.length-1));
+  const Y=v=>pad.t+ph*(1-(v-mn)/(mx-mn));
+  g.strokeStyle='#eef2f7';g.lineWidth=1;
+  for(let k=0;k<=4;k++){const y=pad.t+ph*k/4;g.beginPath();g.moveTo(pad.l,y);g.lineTo(W-pad.r,y);g.stroke();
+    g.fillStyle='#9aa5b4';g.font='10px sans-serif';g.textAlign='right';g.fillText(fmt(mx-(mx-mn)*k/4,0),pad.l-5,y+3);}
+  if(opts.zero&&mn<0&&mx>0){g.strokeStyle='#cbd5e1';g.beginPath();g.moveTo(pad.l,Y(0));g.lineTo(W-pad.r,Y(0));g.stroke();}
+  for(const s of series){g.strokeStyle=s.c;g.lineWidth=s.w||2;g.beginPath();
+    s.data.forEach((v,i)=>{if(v===null||v===undefined)return;const x=X(i),y=Y(v);i===0||s.data[i-1]==null?g.moveTo(x,y):g.lineTo(x,y);});g.stroke();}
+  g.fillStyle='#9aa5b4';g.font='10px sans-serif';g.textAlign='center';
+  const step=Math.max(1,Math.floor(labels.length/8));
+  labels.forEach((l,i)=>{if(i%step===0||i===labels.length-1)g.fillText(l,X(i),H-6);});
+}
+function legend(series){return '<div class="legend">'+series.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')+'</div>';}
+
+function renderOverview(){
+  const s=OV.spot_summary, d=OV.d2_summary, b=OV.dam_summary, a=OV.attribution;
+  document.getElementById('overview').innerHTML=`
+  <div class="cards">
+    <div class="card"><div class="k">策略综合购电均价</div><div class="v">${fmt(s.avg_price_strategy)}<small> 元/MWh</small></div><div class="d">全现货基准 ${fmt(s.avg_price_all_spot)}</div></div>
+    <div class="card"><div class="k">较全现货节省</div><div class="v pos">${fmt(s.save_vs_all_spot,0)}<small> 元</small></div><div class="d">持仓分解优化效果(D级演示)</div></div>
+    <div class="card"><div class="k">日前报价点数</div><div class="v">${b.points}<small> 点 × ${b.max_segments} 段</small></div><div class="d">单调非递增校验 ${b.monotone_ok?'通过':'未通过'}</div></div>
+    <div class="card"><div class="k">D-2 覆盖率(执行后)</div><div class="v ${d.in_dev_band?'pos':'neg'}">${fmt(d.coverage_after,3)}</div><div class="d">偏差安全带 80%~120% ${d.in_dev_band?'达标':'越界'}</div></div>
+    <div class="card"><div class="k">现货限价(5.0)</div><div class="v">${fmt(META.price_floor,0)}~${fmt(META.price_cap,0)}</div><div class="d">元/MWh · 规则第46条 A级</div></div>
+  </div>
+  <div class="panel"><h3>当日 96 点电价与负荷走势</h3><div class="hint">实时/日前电价（元/MWh）与代理负荷（MW，右轴按数值同绘）</div>
+    <canvas id="c_ov"></canvas>${legend([{c:'#c0392b',n:'实时电价'},{'c':'#2e5496',n:'日前电价'},{'c':'#1e7e34',n:'负荷'}])}</div>
+  <div class="two">
+    <div class="panel"><h3>核心口径（5.0）</h3>
+      <div class="kv">
+        <span class="k">规则底座</span><span>${META.rule_version}</span>
+        <span class="k">施行日期</span><span>${META.rule_exec_date}</span>
+        <span class="k">日前申报</span><span>${META.dam_declare_time} · 96点报量报价</span>
+        <span class="k">D-2 窗口</span><span>D~D+${META.d2_ahead_days}日48时段 · 每${META.d2_clear_interval_min}分钟出清</span>
+        <span class="k">偏差硬约束</span><span>中长期+机制电量占用电量 [80%,120%]</span>
+      </div></div>
+    <div class="panel"><h3>复盘归因速览</h3>
+      <div class="kv">
+        <span class="k">负荷预测 MAPE</span><span>${fmt(a.load_mape,2)}%</span>
+        <span class="k">电价预测 MAPE</span><span>${fmt(a.price_mape,1)}%</span>
+        <span class="k">实际覆盖率</span><span>${fmt(a.coverage,3)} ${a.dev_recover_flag?tag('t-buy','触发偏差回收风险'):tag('t-neg','安全带内')}</span>
+        <span class="k">持仓成本 / 基准</span><span>${fmt(a.avg_price_strategy)} / ${fmt(a.avg_price_base)}</span>
+      </div></div>
+  </div>`;
+  chart('c_ov',[
+    {c:'#c0392b',data:OV.raw.rt_price},{c:'#2e5496',data:OV.raw.dam_price},
+    {c:'#1e7e34',data:OV.raw.load.map(v=>v*0.25)}
+  ],OV.forecast.map(r=>r.time),{zero:true});
+}
+function renderForecast(){
+  const fc=OV.forecast, m=OV.forecast_metrics;
+  document.getElementById('forecast').innerHTML=`
+  <div class="cards">
+    <div class="card"><div class="k">负价信号点</div><div class="v">${fc.filter(r=>r.neg_price_signal).length}</div><div class="d">P90 预测价 &lt; 0</div></div>
+    <div class="card"><div class="k">尖峰信号点</div><div class="v">${fc.filter(r=>r.spike_signal).length}</div><div class="d">预测价 &gt; 900 元/MWh</div></div>
+    <div class="card"><div class="k">样本外 MAE / RMSE</div><div class="v">${m.mae||'—'} / ${m.rmse||'—'}</div><div class="d">检验日 ${m.eval_date||'—'}</div></div>
+    <div class="card"><div class="k">样本外 MAPE</div><div class="v">${m.mape||'—'}<small> %</small></div><div class="d">电价预测精度</div></div>
+  </div>
+  <div class="panel"><h3>96 点电价预测与 P10–P90 概率区间</h3><div class="hint">净负荷驱动的分位数预测，含负价/尖峰识别</div>
+    <canvas id="c_fc"></canvas>${legend([{c:'#c0392b',n:'P50 预测'},{'c':'#f3a683',n:'P10'},{'c':'#f3a683',n:'P90'},{'c':'#2e5496',n:'日前价'}])}</div>
+  <div class="panel"><h3>96 点明细</h3>
+    ${tbl(fc,[{t:'时间',k:'time'},{t:'负荷预测',f:r=>fmt(r.load_fc)},{t:'净负荷',f:r=>fmt(r.net_load)},{t:'日前价',f:r=>fmt(r.dam_fc)},{t:'实时预测',f:r=>fmt(r.rt_fc)},{t:'P10',f:r=>fmt(r.rt_lo)},{t:'P90',f:r=>fmt(r.rt_hi)},{t:'信号',f:r=>r.neg_price_signal?tag('t-neg','负价'):r.spike_signal?tag('t-buy','尖峰'):''}])}</div>`;
+  chart('c_fc',[
+    {c:'#f3a683',data:fc.map(r=>r.rt_lo),w:1},{c:'#f3a683',data:fc.map(r=>r.rt_hi),w:1},
+    {c:'#c0392b',data:fc.map(r=>r.rt_fc)},{c:'#2e5496',data:fc.map(r=>r.dam_fc),w:1.5}
+  ],fc.map(r=>r.time),{zero:true});
+}
+function renderDam(){
+  const b=OV.dam_bid, s=OV.dam_summary;
+  document.getElementById('dam').innerHTML=`
+  <div class="warn"><b>申报合规（5.0 规则第53条，A级）：</b>售电公司在竞价日 D-1 11:00 前申报运行日 96 点分段电力-电价曲线，每 15 分钟最多 5 个负荷段，第一段起始负荷 0、末段对应最大用电需求（≤报装容量），每段最小 1MW，报价随负荷增加<b>单调非递增</b>，限价 [${fmt(s.price_floor,0)}, ${fmt(s.price_cap,0)}] 元/MWh。未按时申报则缺省申报量为 0。</div>
+  <div class="cards">
+    <div class="card"><div class="k">申报曲线</div><div class="v">${s.points}<small> 点</small></div><div class="d">共 ${b.length} 个负荷段</div></div>
+    <div class="card"><div class="k">加权申报均价</div><div class="v">${fmt(s.avg_bid_price)}</div><div class="d">元/MWh</div></div>
+    <div class="card"><div class="k">申报总电量</div><div class="v">${fmt(s.total_mw,0)}<small> MW</small></div><div class="d">96 点负荷合计</div></div>
+    <div class="card"><div class="k">单调非递增校验</div><div class="v ${s.monotone_ok?'pos':'neg'}">${s.monotone_ok?'通过':'异常'}</div><div class="d">符合用电侧需求曲线约束</div></div>
+  </div>
+  <div class="panel"><h3>时段 0（00:00–00:15）五段阶梯需求曲线示意</h3>
+    <canvas id="c_dam"></canvas><div class="hint">横轴：负荷段（MW）｜纵轴：申报价格（元/MWh），随负荷增加递减</div></div>
+  <div class="panel"><h3>日前 96 点分段报价单（节选前 25 段）</h3>
+    ${tbl(b.slice(0,25),[{t:'点位',k:'slot'},{t:'时间',k:'time'},{t:'段',k:'seg'},{t:'负荷起(MW)',k:'load_lo'},{t:'负荷止(MW)',k:'load_hi'},{t:'段电量(MW)',k:'qty_mw'},{t:'申报价(元/MWh)',k:'bid_price'}])}</div>`;
+  const seg=b.filter(r=>r.slot===0);
+  chart('c_dam',[{c:'#c0392b',data:seg.map(r=>r.bid_price)}],seg.map(r=>r.load_hi+'MW'));
+}
+function renderD2(){
+  const d=OV.d2, s=OV.d2_summary;
+  document.getElementById('d2').innerHTML=`
+  <div class="note"><b>D-2 口径（5.0 中长期细则第29/53/59条 + 结算细则第92/93条，A级）：</b>月内交易以 D-2 周期连续开市，标的为 D 日至 D+9 日共 10 天 × 48 时段，每日开市起每 15 分钟集中出清一次；每时段可挂 1~5 档（档位价格不得相同、电量≥0.001MWh）；售电公司申报上限=代理用户近 3 年月度最大用电量 × 1.2 − 已持有合同。偏差考核：中长期+机制电量占时段省内用电量须落在 <b>[80%,120%]</b>，否则触发用户侧偏差回收。</div>
+  <div class="cards">
+    <div class="card"><div class="k">补仓 / 减仓时段</div><div class="v">${s.buy_periods}<small> / ${s.sell_periods}</small></div><div class="d">48 时段</div></div>
+    <div class="card"><div class="k">净申报电量</div><div class="v">${fmt(s.net_buy_mw,0)}<small> MW</small></div><div class="d">正=补仓，负=减仓</div></div>
+    <div class="card"><div class="k">执行后覆盖率</div><div class="v ${s.in_dev_band?'pos':'neg'}">${fmt(s.coverage_after,3)}</div><div class="d">目标 ${fmt(s.target_coverage,2)} · ${s.in_dev_band?'安全带内':'越界'}</div></div>
+    <div class="card"><div class="k">典型曲线 / 浮动系数</div><div class="v" style="font-size:15px">${s.curve}</div><div class="d">月份 ${s.month_key} · 议题2/3 官方附表</div></div>
+  </div>
+  <div class="panel"><h3>48 时段浮动系数与预测电价</h3>
+    <canvas id="c_d2"></canvas>${legend([{c:'#c0392b',n:'实时预测价'},{'c':'#2e5496',n:'中长期分时参考价'},{'c':'#1e7e34',n:'典型曲线权重×100'}])}</div>
+  <div class="panel"><h3>D-2 48 时段策略与申报单</h3>
+    ${tbl(d,[{t:'时段',k:'period'},{t:'时间',k:'time'},{t:'预测负荷',f:r=>fmt(r.load_fc)},{t:'已有持仓',f:r=>fmt(r.holdings)},{t:'目标',f:r=>fmt(r.target)},{t:'缺口',f:r=>fmt(r.gap)},{t:'曲线权重%',f:r=>fmt(r.curve_w,2)},{t:'浮动系数',f:r=>fmt(r.float_coef,3)},{t:'参考价',f:r=>fmt(r.mid_price)},{t:'动作',f:r=>tag(actionCls(r.action),r.action)},{t:'申报量MW',f:r=>fmt(r.qty_mw,2)},{t:'档位数',f:r=>r.tiers.length}])}</div>`;
+  chart('c_d2',[
+    {c:'#c0392b',data:d.map(r=>r.rt_fc)},{c:'#2e5496',data:d.map(r=>r.mid_price)},
+    {c:'#1e7e34',data:d.map(r=>r.curve_w*10),w:1.5}
+  ],d.map(r=>r.time),{zero:true});
+}
+function renderStats(){
+  const s=STATS.summary, daily=STATS.daily, sp=STATS.slot_profile;
+  document.getElementById('stats').innerHTML=`
+  <div class="cards">
+    <div class="card"><div class="k">样本区间</div><div class="v">${s.days}<small> 天</small></div><div class="d">${s.points} 个 15 分钟点</div></div>
+    <div class="card"><div class="k">实时均价 / 日前均价</div><div class="v">${fmt(s.rt_avg)} / ${fmt(s.dam_avg)}</div><div class="d">元/MWh</div></div>
+    <div class="card"><div class="k">最高 / 最低</div><div class="v">${fmt(s.rt_max,0)} / ${fmt(s.rt_min,0)}</div><div class="d">限价 [${fmt(s.price_floor,0)}, ${fmt(s.price_cap,0)}]</div></div>
+    <div class="card"><div class="k">平均峰谷价差</div><div class="v">${fmt(s.avg_peak_valley,0)}</div><div class="d">峰 ${s.peak_period} / 谷 ${s.valley_period}</div></div>
+    <div class="card"><div class="k">负价 / 尖峰占比</div><div class="v">${fmt(s.neg_ratio,2)}% / ${fmt(s.spike_ratio,2)}%</div><div class="d">&lt;0 / &gt;900 元/MWh</div></div>
+    <div class="card"><div class="k">偏差安全带达标率</div><div class="v ${s.band_pass_rate>=80?'pos':'neg'}">${fmt(s.band_pass_rate,1)}%</div><div class="d">覆盖率落 [80%,120%] 天数占比</div></div>
+  </div>
+  <div class="panel"><h3>各日均价与覆盖率趋势</h3>
+    <canvas id="c_st1"></canvas>${legend([{c:'#c0392b',n:'实时均价'},{'c':'#2e5496',n:'日前均价'},{'c':'#1e7e34',n:'覆盖率×500'}])}</div>
+  <div class="panel"><h3>48 半小时时段均价曲线（峰谷分布）</h3>
+    <canvas id="c_st2"></canvas>${legend([{c:'#c0392b',n:'实时均价'},{'c':'#2e5496',n:'日前均价'},{'c':'#1e7e34',n:'平均负荷÷5'}])}</div>
+  <div class="two">
+    <div class="panel"><h3>逐日统计</h3>${tbl(daily,[{t:'日期',k:'date'},{t:'实时均价',f:r=>fmt(r.rt_avg)},{t:'峰谷差',f:r=>fmt(r.peak_valley,0)},{t:'负价点',k:'neg_points'},{t:'尖峰点',k:'spike_points'},{t:'覆盖率',f:r=>fmt(r.coverage,3)},{t:'达标',f:r=>r.in_band?tag('t-neg','是'):tag('t-buy','否')}])}</div>
+    <div class="panel"><h3>48 时段均价明细</h3>${tbl(sp,[{t:'时段',k:'period'},{t:'时间',k:'time'},{t:'实时均价',f:r=>fmt(r.rt_avg)},{t:'日前均价',f:r=>fmt(r.dam_avg)},{t:'负荷',f:r=>fmt(r.load_avg)}])}</div>
+  </div>`;
+  chart('c_st1',[
+    {c:'#c0392b',data:daily.map(r=>r.rt_avg)},{c:'#2e5496',data:daily.map(r=>r.dam_avg)},
+    {c:'#1e7e34',data:daily.map(r=>r.coverage*500),w:1.5}
+  ],daily.map(r=>r.date.slice(5)),{zero:true});
+  chart('c_st2',[
+    {c:'#c0392b',data:sp.map(r=>r.rt_avg)},{c:'#2e5496',data:sp.map(r=>r.dam_avg)},
+    {c:'#1e7e34',data:sp.map(r=>r.load_avg/5),w:1.5}
+  ],sp.map(r=>r.time),{zero:true});
+}
+function renderDisclosure(){
+  document.getElementById('disclosure').innerHTML=`
+  <div class="note"><b>信息披露驱动流程：</b>把江西电力交易中心每日披露的 96 点负荷预测、新能源出力预测、市场限价、自有电价预测（选填）以 JSON 粘贴或导入，平台一键生成符合 5.0 格式的<b>日前 96 点报价单</b>与<b> D-2 48 时段五档申报单</b>，并导出 Excel 供人工复核后填报。信息披露内容依据零售细则第63条。</div>
+  <div class="panel"><h3>每日信息披露数据（JSON）</h3><div class="hint">字段：date、load_fc_96(96个数)、price_fc_96(可选96个数)、max_load_mw(报装容量)、curve(代理工商业/市场化用户/居民农业)、month_key(如2026-03)、risk、coverage。留空则自动用模型补齐。</div>
+    <textarea id="discText" placeholder='{"date":"2026-12-29","curve":"代理工商业","month_key":"2026-03","load_fc_96":[...96个负荷预测...]}'></textarea>
+    <div class="formrow" style="margin-top:10px">
+      <button class="btn" onclick="runDisclosure()">生成申报单</button>
+      <label>或导入披露 JSON 文件 <input type="file" id="discFile" accept=".json"></label>
+      <button class="btn sec-btn" onclick="fillDiscTemplate()">填入示例模板</button>
+    </div>
+    <div id="discResult"></div>
+  </div>`;
+  document.getElementById('discFile').onchange=e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const rd=new FileReader(); rd.onload=()=>{document.getElementById('discText').value=rd.result;}; rd.readAsText(f,'utf-8');
+  };
+}
+function fillDiscTemplate(){
+  const fc=OV.forecast.map(r=>r.load_fc);
+  document.getElementById('discText').value=JSON.stringify({
+    date:OV.date, curve:"代理工商业", month_key:"2026-03",
+    risk:0.5, coverage:1.0, load_fc_96:fc
   });
-  // 线
-  series.filter(s=>!s.band||s.line).forEach(s=>{
-    g.strokeStyle=s.color;g.lineWidth=s.width||2;g.beginPath();let started=false;
-    s.data.forEach((v,i)=>{if(v==null||!isFinite(v)){started=false;return}
-      if(!started){g.moveTo(x(i),y(v));started=true}else g.lineTo(x(i),y(v))});
-    g.stroke();
-  });
-  // 柱状
-  series.filter(s=>s.bar).forEach(s=>{
-    const n=s.data.length, bw=Math.max(1,pw/n*0.7);
-    g.fillStyle=s.color+'cc';
-    s.data.forEach((v,i)=>{if(v==null||!isFinite(v))return;const y0=y(0),y1=y(v);
-      g.fillRect(x(i)-bw/2,Math.min(y0,y1),bw,Math.abs(y1-y0));});
-  });
-  // x 轴刻度
-  g.fillStyle='#9aa3b2';g.textAlign='center';
-  const n=series[0].data.length;
-  for(let i=0;i<n;i+=Math.max(1,Math.floor(n/8))){g.fillText(DATA.forecast[i].time,x(i),H-8);}
 }
-function drawOverview(){
-  const fc=DATA.forecast, sp=DATA.spot;
-  chart('cOv',[
-    {data:fc.map(r=>r.rt_fc),color:'#2e5496',width:2},
-    {data:sp.map(r=>r.spot_buy),color:'#c0392b',width:1.5,right:true},
-    {data:sp.map(r=>r.holdings),color:'#1e7e34',width:1.5,right:true}
-  ],{rightAxis:true});
+async function runDisclosure(){
+  let body;
+  try{body=JSON.parse(document.getElementById('discText').value);}
+  catch(e){document.getElementById('discResult').innerHTML='<div class="warn">JSON 格式错误：'+e.message+'</div>';return;}
+  const r=await fetch('/api/disclosure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!d.ok){document.getElementById('discResult').innerHTML='<div class="warn">生成失败：'+(d.error||'')+'</div>';return;}
+  document.getElementById('discResult').innerHTML=`
+    <div class="cards">
+      <div class="card"><div class="k">日前报价</div><div class="v">${d.dam_bid.length}<small> 段</small></div><div class="d">加权均价 ${fmt(d.dam_summary.avg_bid_price)}</div></div>
+      <div class="card"><div class="k">D-2 申报</div><div class="v">${d.d2_summary.buy_periods}/${d.d2_summary.sell_periods}</div><div class="d">补仓/减仓时段</div></div>
+      <div class="card"><div class="k">执行后覆盖率</div><div class="v ${d.d2_summary.in_dev_band?'pos':'neg'}">${fmt(d.d2_summary.coverage_after,3)}</div><div class="d">${d.d2_summary.in_dev_band?'偏差带达标':'越界'}</div></div>
+    </div>
+    <div class="warn"><b>合规提示：</b>以上申报单为辅助决策参考，须由授权交易员核对后在江西电力交易平台人工填报；本平台不提供自动登录代填报价功能（详见「江西 5.0 规则」页账号合规条款）。</div>
+    <div class="panel"><h3>D-2 申报单（前 12 时段）</h3>${tbl(d.d2_order.slice(0,12),[{t:'时段',k:'period'},{t:'时间',k:'time'},{t:'预测负荷',f:r=>fmt(r.load_fc)},{t:'缺口',f:r=>fmt(r.gap)},{t:'动作',f:r=>tag(actionCls(r.action),r.action)},{t:'申报量',f:r=>fmt(r.qty_mw,2)},{t:'档数',f:r=>r.tiers.length}])}</div>`;
 }
-function drawPrice(){
-  const fc=DATA.forecast;
-  chart('cPrice',[
-    {data:fc.map(r=>r.rt_fc),color:'#9db9e6',band:[fc.map(r=>r.rt_lo),fc.map(r=>r.rt_hi)]},
-    {data:fc.map(r=>r.rt_fc),color:'#2e5496',line:true,width:2},
-    {data:DATA.raw.rt_price,color:'#c0392b',width:1.4},
-    {data:fc.map(r=>0),color:'#1e7e34',width:1}
-  ],{zeroLine:true});
+function renderReview(){
+  const a=OV.attribution;
+  document.getElementById('review').innerHTML=`
+  <div class="cards">
+    <div class="card"><div class="k">负荷预测 MAPE</div><div class="v">${fmt(a.load_mape,2)}%</div><div class="d">MAE ${fmt(a.load_mae_mw)} MW</div></div>
+    <div class="card"><div class="k">电价预测 MAPE</div><div class="v">${fmt(a.price_mape,1)}%</div><div class="d">MAE ${fmt(a.price_mae)} 元/MWh</div></div>
+    <div class="card"><div class="k">负荷偏差成本</div><div class="v">${fmt(a.dev_cost_k,1)}<small> 千元</small></div><div class="d">偏差电量 × 实时价</div></div>
+    <div class="card"><div class="k">实际覆盖率</div><div class="v ${a.dev_recover_flag?'neg':'pos'}">${fmt(a.coverage,3)}</div><div class="d">${a.dev_recover_flag?'低于80%，触发偏差回收风险':'落在安全带内'}</div></div>
+  </div>
+  <div class="panel"><h3>成本对比（事后检验，元/MWh）</h3>
+    <div class="kv">
+      <span class="k">策略综合均价</span><span>${fmt(a.avg_price_strategy)}</span>
+      <span class="k">原持仓均价</span><span>${fmt(a.avg_price_base)}</span>
+      <span class="k">全现货均价</span><span>${fmt(a.avg_price_all_spot)}</span>
+      <span class="k">较原持仓节省</span><span class="pos">${fmt(a.save_vs_base,0)} 元</span>
+      <span class="k">较全现货节省</span><span class="pos">${fmt(a.save_vs_all_spot,0)} 元</span>
+    </div>
+    <div class="note">5.0 结算口径：现货全电量按现货价结算，中长期按合同价与结算参考点现货价差结算；日清分、自然月结算；结算电价最小单位半小时（t 时段电价=该半小时各出清价算术平均）。</div>
+  </div>`;
 }
-function drawLoad(){
-  const fc=DATA.forecast;
-  chart('cLoad',[
-    {data:fc.map(r=>r.load_fc),color:'#f0c98a',band:[fc.map(r=>r.load_lo),fc.map(r=>r.load_hi)]},
-    {data:fc.map(r=>r.load_fc),color:'#2e5496',line:true,width:2},
-    {data:fc.map(r=>r.net_load),color:'#1e7e34',width:1.6}
-  ]);
+function renderRules(){
+  document.getElementById('rules').innerHTML=`
+  <div class="warn"><b>账号与填报合规边界（5.0 零售细则第69~72条，A级）：</b>${META.account_compliance}</div>
+  <div class="two">
+    <div class="panel"><h3>规则底座与衔接</h3><div class="kv">
+      <span class="k">规则版本</span><span>${META.rule_version}</span>
+      <span class="k">印发/施行</span><span>${META.rule_issue_date} / ${META.rule_exec_date}</span>
+      <span class="k">中长期-现货</span><span>${META.cfd_mode}</span>
+      <span class="k">结算电价</span><span>${META.settlement_price}</span>
+      <span class="k">结算周期</span><span>${META.settlement_cycle}</span>
+      <span class="k">分时价格形成</span><span>${META.spot_price_split}</span>
+      <span class="k">售电收益</span><span>${META.retail_profit}</span>
+    </div></div>
+    <div class="panel"><h3>关键交易参数</h3><div class="kv">
+      <span class="k">现货限价</span><span>[${fmt(META.price_floor,0)}, ${fmt(META.price_cap,0)}] 元/MWh（第46条 A）</span>
+      <span class="k">日前时段</span><span>D-1 组织，96 点（15 分钟）</span>
+      <span class="k">日前申报</span><span>${META.dam_declare_time}，每点≤${META.dam_segments}段，单调非递增</span>
+      <span class="k">事前信息发布</span><span>${META.dam_boundary_time}</span>
+      <span class="k">D-2 连续开市</span><span>D~D+${META.d2_ahead_days}日48时段，每${META.d2_clear_interval_min}分钟出清</span>
+      <span class="k">偏差安全带</span><span>[${fmt(META.dev_band[0]*100,0)}%, ${fmt(META.dev_band[1]*100,0)}%]（第92/93条 A）</span>
+      <span class="k">申报上限 K3</span><span>近3年月最大用电量 × 1.2 − 已持有合同（第59条 A）</span>
+    </div></div>
+  </div>
+  <div class="panel"><h3>信息披露（零售细则第63条，A级）</h3><div>${META.info_disclosure}</div></div>
+  <div class="panel"><h3>来源级别与官方附表</h3>
+    <div class="kv">
+      <span class="k"><span class="lvl lA">A</span>规则正文</span><span>《江西省电力市场规则（5.0版）》含注册/中长期/现货/风控/结算/零售 6 大细则</span>
+      <span class="k"><span class="lvl lB">B</span>议题公示</span><span>议题2《中长期价格浮动系数形成机制》、议题3《48时段典型曲线拟合结果》</span>
+      <span class="k"><span class="lvl lD">D</span>演示数据</span><span>平台内置 30 天合成行情，非真实行情</span>
+    </div>
+  </div>`;
 }
-function drawSpot(){
-  const sp=DATA.spot;
-  chart('cSp',[
-    {data:sp.map(r=>r.load_fc),color:'#2e5496',width:2},
-    {data:sp.map(r=>r.holdings),color:'#1e7e34',width:2},
-    {data:sp.map(r=>r.spot_buy),color:'#c0392b',width:1.6},
-    {data:sp.map(r=>r.rt_fc),color:'#b45309',width:1.2,right:true}
-  ],{rightAxis:true});
+function renderData(){
+  document.getElementById('data').innerHTML=`
+  <div class="two">
+    <div class="panel"><h3>导入真实行情 CSV</h3><div class="hint">需含列：date, slot, load_mw, rt_price（建议另含 dam_price, net_load_mw, holdings_mw）。导入后按 5.0 口径重算全部模块。</div>
+      <input type="file" id="csvFile" accept=".csv">
+      <div class="formrow" style="margin-top:10px"><button class="btn" onclick="uploadCsv()">导入并刷新</button><button class="btn sec-btn" onclick="resetDemo()">恢复样例数据</button></div>
+      <div id="impMsg"></div>
+    </div>
+    <div class="panel"><h3>数据说明</h3>
+      <p class="hint">当前数据源：${META.source}</p>
+      <p class="hint">规则口径来源：${META.rule_version} + 第七次市管会议题2/3。江西具体申报时点、限价、偏差考核与结算以江西电力交易中心正式发布为准。</p>
+      <p class="hint">信息披露驱动模块支持导入每日披露 JSON，自动生成申报单；不提供自动登录官方交易平台代填报价功能。</p>
+    </div>
+  </div>`;
+  document.getElementById('csvFile').onchange=e=>{window._csv=e.target.files[0];};
 }
-function drawD2(){
-  const d=DATA.d2;
-  chart('cD2',[
-    {data:d.map(r=>r.load_fc),color:'#2e5496',width:2},
-    {data:d.map(r=>r.holdings),color:'#1e7e34',width:2},
-    {data:d.map(r=>r.qty_mw),color:'#c0392b',bar:true}
-  ]);
-}
-async function loadTrend(){
-  const dates=META.dates.slice(-14);
-  const res=await Promise.all(dates.map(dt=>fetch(`/api/overview?date=${dt}&risk=${$('risk').value}&coverage=${$('cov').value}`).then(r=>r.json())));
-  chart('cRv',[
-    {data:res.map(r=>r.spot_summary.avg_price_strategy),color:'#2e5496',width:2},
-    {data:res.map(r=>r.spot_summary.avg_price_all_spot),color:'#c0392b',width:2}
-  ]);
-}
-async function exportXls(){
-  const date=$('dateSel').value, risk=$('risk').value, cov=$('cov').value;
-  window.location.href=`/api/export?date=${date}&risk=${risk}&coverage=${cov}`;
-}
-async function upload(){
-  const f=$('csvFile').files[0]; if(!f){alert('请选择 CSV 文件');return}
+async function uploadCsv(){
+  const f=window._csv; if(!f){document.getElementById('impMsg').innerHTML='<div class="warn">请先选择 CSV 文件</div>';return;}
   const fd=new FormData(); fd.append('file',f);
-  const r=await (await fetch('/api/import',{method:'POST',body:fd})).json();
-  if(!r.ok){alert('导入失败：'+r.error);return}
-  const m=await (await fetch('/api/meta')).json(); META=m;
-  $('dateSel').innerHTML=m.dates.map(d=>`<option value="${d}">${d}</option>`).join('');
-  $('dateSel').value=m.default_date; renderMeta(); await load();
-  alert(`导入成功：${r.rows} 行 / ${r.days} 天`);
+  const r=await fetch('/api/import',{method:'POST',body:fd}); const d=await r.json();
+  document.getElementById('impMsg').innerHTML=d.ok?`<div class="note">导入成功：${d.rows} 行 / ${d.days} 天，最近日期 ${d.last}</div>`:`<div class="warn">${d.error}</div>`;
+  if(d.ok){await init();}
 }
-async function resetData(){
-  await fetch('/api/reset',{method:'POST'});
-  const m=await (await fetch('/api/meta')).json(); META=m;
-  $('dateSel').innerHTML=m.dates.map(d=>`<option value="${d}">${d}</option>`).join('');
-  $('dateSel').value=m.default_date; renderMeta(); await load();
-  alert('已恢复 D 级合成样例数据');
+async function resetDemo(){
+  await fetch('/api/reset',{method:'POST'}); await init();
+  document.getElementById('impMsg').innerHTML='<div class="note">已恢复 D 级样例数据</div>';
 }
-$('dateSel').onchange=load; $('risk').onchange=load; $('cov').onchange=load;
-init();
+function params(){return `date=${encodeURIComponent(document.getElementById('dateSel').value)}&risk=${document.getElementById('risk').value}&coverage=${document.getElementById('cov').value}`;}
+async function load(){
+  OV=await (await fetch('/api/overview?'+params())).json();
+  document.getElementById('riskV').textContent=document.getElementById('risk').value;
+  document.getElementById('covV').textContent=fmt(document.getElementById('cov').value,2);
+  renderOverview();renderForecast();renderDam();renderD2();renderReview();
+  if(document.getElementById('disclosure').innerHTML.trim()){}
+}
+function exportXls(){window.open('/api/export?'+params(),'_blank');}
+function navInit(){
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); document.getElementById(b.dataset.s).classList.add('on');
+    if(b.dataset.s==='stats'&&!STATS)renderStats();
+    if(b.dataset.s==='disclosure'&&!document.getElementById('disclosure').innerHTML.trim())renderDisclosure();
+    if(b.dataset.s==='rules'&&!document.getElementById('rules').innerHTML.trim())renderRules();
+    if(b.dataset.s==='data'&&!document.getElementById('data').innerHTML.trim())renderData();
+    if(b.dataset.s==='stats')renderStats();
+    if(b.dataset.s==='dam')renderDam();
+    if(b.dataset.s==='d2')renderD2();
+    if(b.dataset.s==='overview')renderOverview();
+    if(b.dataset.s==='forecast')renderForecast();
+    if(b.dataset.s==='review')renderReview();
+  });
+}
+async function init(){
+  META=await (await fetch('/api/meta')).json();
+  const sel=document.getElementById('dateSel');
+  sel.innerHTML=META.dates.map(d=>`<option value="${d}">${d}</option>`).join('');
+  sel.value=META.default_date;
+  document.getElementById('foot').innerHTML=`<b>免责声明：</b>${META.disclaimer}`;
+  STATS=await (await fetch('/api/stats')).json();
+  await load();
+  renderStats();renderDisclosure();renderRules();renderData();
+}
+document.getElementById('risk').oninput=e=>document.getElementById('riskV').textContent=e.target.value;
+document.getElementById('cov').oninput=e=>document.getElementById('covV').textContent=fmt(e.target.value,2);
+navInit();init();
 </script>
 </body>
 </html>
