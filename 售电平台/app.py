@@ -152,6 +152,7 @@ def export(date: str = None, risk: float = 0.5, coverage: float = config.DEV_TAR
     bid, bs = engine.dam_bid(fc, risk_aversion=risk)
     d2, d2s = engine.d2_strategy(fc, cur, target_coverage=coverage,
                                  curve=curve, month_key=month_key, risk_aversion=risk)
+    rdd, rsp, rs = engine.retail_profit(DF, coverage=coverage, curve=curve, month_key=month_key)
     # 申报单展平（档位展开成每行一档）
     tier_rows = []
     for _, r in d2.iterrows():
@@ -170,6 +171,9 @@ def export(date: str = None, risk: float = 0.5, coverage: float = config.DEV_TAR
         d2.drop(columns=["tiers"]).to_excel(w, sheet_name="D2策略48时段", index=False)
         tier_df.to_excel(w, sheet_name="D2五档申报单", index=False)
         pd.DataFrame([d2s]).to_excel(w, sheet_name="D2汇总", index=False)
+        rdd.to_excel(w, sheet_name="批零收益逐日", index=False)
+        rsp.to_excel(w, sheet_name="批零收益48时段", index=False)
+        pd.DataFrame([rs]).to_excel(w, sheet_name="批零收益汇总", index=False)
         pd.DataFrame([{"规则底座": config.RULE_VERSION,
                        "合规边界": config.ACCOUNT_COMPLIANCE,
                        "免责声明": config.DISCLAIMER}]).to_excel(w, sheet_name="口径与免责", index=False)
@@ -180,6 +184,18 @@ def export(date: str = None, risk: float = 0.5, coverage: float = config.DEV_TAR
         buf, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition":
                  f'attachment; filename="jx-d2-{date}.xlsx"; filename*=UTF-8\'\'{quote(fname)}'})
+
+
+@app.get("/api/retail")
+def retail(coverage: float = config.DEV_TARGET_DEFAULT, retail_price: float = 450.0,
+           plan: str = "fixed", curve: str = "代理工商业", month_key: str = "2026-03",
+           markup: float = 0.08, service_fee: float = 30.0, surplus_share: float = 0.2):
+    """批零价差与零售套餐收益测算（结算细则第74条）。"""
+    dd, sp, summary = engine.retail_profit(
+        DF, coverage=coverage, retail_price=retail_price, plan=plan,
+        curve=curve, month_key=month_key, markup=markup,
+        service_fee=service_fee, surplus_share=surplus_share)
+    return {"daily": _j(dd), "slot_profile": _j(sp), "summary": _j(summary)}
 
 
 @app.post("/api/import")
