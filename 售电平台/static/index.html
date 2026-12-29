@@ -80,6 +80,7 @@ textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);b
   <button data-s="forecast">市场预测</button>
   <button data-s="dam">日前报价单</button>
   <button data-s="d2">D-2 申报单</button>
+  <button data-s="validate">合规校验</button>
   <button data-s="stats">数据统计/分析</button>
   <button data-s="disclosure">信息披露驱动</button>
   <button data-s="review">复盘归因</button>
@@ -92,6 +93,7 @@ textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);b
 <section class="sec" id="forecast"></section>
 <section class="sec" id="dam"></section>
 <section class="sec" id="d2"></section>
+<section class="sec" id="validate"></section>
 <section class="sec" id="stats"></section>
 <section class="sec" id="disclosure"></section>
 <section class="sec" id="review"></section>
@@ -225,6 +227,20 @@ function renderD2(){
     {c:'#c0392b',data:d.map(r=>r.rt_fc)},{c:'#2e5496',data:d.map(r=>r.mid_price)},
     {c:'#1e7e34',data:d.map(r=>r.curve_w*10),w:1.5}
   ],d.map(r=>r.time),{zero:true});
+}
+function renderValidate(){
+  const v=OV.validate; if(!v){document.getElementById('validate').innerHTML='<div class="hint">无校验数据</div>';return;}
+  const stBadge=c=>c.status==='通过'?tag('t-neg','通过'):c.status==='不通过'?tag('t-buy','不通过'):tag('t-hold','提示');
+  document.getElementById('validate').innerHTML=`
+  <div class="warn"><b>填报前合规闸门：</b>逐条核对 5.0 规则硬性约束（现货细则第46/53/55条、中长期细则第29/53/59条、结算细则第92/93条、零售细则第69~72条）。全部硬性项通过后方可由授权交易员复核填报。</div>
+  <div class="cards">
+    <div class="card"><div class="k">总体结论</div><div class="v ${v.can_submit?'pos':'neg'}">${v.can_submit?'可填报':'存在硬性不通过'}</div><div class="d">硬性不通过 ${v.hard_fail_count} 项</div></div>
+    <div class="card"><div class="k">校验通过</div><div class="v">${v.pass_count}<small> / ${v.total}</small></div><div class="d">含提示类条款</div></div>
+    <div class="card"><div class="k">日前报价</div><div class="v">96<small> 点×5 段</small></div><div class="d">单调非递增 / 限价 / ≥1MW</div></div>
+    <div class="card"><div class="k">D-2 申报</div><div class="v">48<small> 时段</small></div><div class="d">1~5档 / 偏差带80%~120%</div></div>
+  </div>
+  <div class="panel"><h3>逐条校验清单</h3>
+    ${tbl(v.checks,[{t:'类别',k:'cat'},{t:'校验项',k:'name'},{t:'结果',f:r=>stBadge(r)},{t:'依据与说明',k:'detail'}])}</div>`;
 }
 function renderStats(){
   const s=STATS.summary, daily=STATS.daily, sp=STATS.slot_profile;
@@ -378,7 +394,7 @@ async function load(){
   OV=await (await fetch('/api/overview?'+params())).json();
   document.getElementById('riskV').textContent=document.getElementById('risk').value;
   document.getElementById('covV').textContent=fmt(document.getElementById('cov').value,2);
-  renderOverview();renderForecast();renderDam();renderD2();renderReview();
+  renderOverview();renderForecast();renderDam();renderD2();renderValidate();renderReview();
   if(document.getElementById('disclosure').innerHTML.trim()){}
 }
 function exportXls(){window.open('/api/export?'+params(),'_blank');}
@@ -394,6 +410,7 @@ function navInit(){
     if(b.dataset.s==='stats')renderStats();
     if(b.dataset.s==='dam')renderDam();
     if(b.dataset.s==='d2')renderD2();
+    if(b.dataset.s==='validate')renderValidate();
     if(b.dataset.s==='overview')renderOverview();
     if(b.dataset.s==='forecast')renderForecast();
     if(b.dataset.s==='review')renderReview();
