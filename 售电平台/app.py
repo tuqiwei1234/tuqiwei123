@@ -91,12 +91,14 @@ def overview(date: str = None, risk: float = 0.5, coverage: float = config.DEV_T
     d2, d2s = engine.d2_strategy(fc, cur, target_coverage=coverage,
                                  curve=curve, month_key=month_key, risk_aversion=risk)
     attr = engine.attribution(DF, date)
+    val = engine.validate_submission(bid, d2, d2s)
     return {
         "date": date,
         "forecast": _j(fc), "forecast_metrics": fm,
         "spot": _j(spot), "spot_summary": _j(ss),
         "dam_bid": _j(bid), "dam_summary": _j(bs),
         "d2": _j(d2), "d2_summary": _j(d2s),
+        "validate": _j(val),
         "attribution": attr,
         "raw": {
             "rt_price": cur["rt_price"].tolist(),
