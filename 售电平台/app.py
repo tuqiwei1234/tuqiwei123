@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""江西售电公司 D-2 购电决策台 · Web 服务（5.0 口径）。
+"""民营售电交易平台 · Web 服务（江西 5.0 口径）。
 
 启动：python app.py  →  http://127.0.0.1:8765
 """
@@ -22,7 +22,7 @@ DF = pd.read_csv(DATA_CSV)
 DF["slot"] = DF["slot"].astype(int)
 DATES = sorted(DF["date"].unique())
 
-app = FastAPI(title="江西售电 D-2 购电决策台（5.0）")
+app = FastAPI(title="民营售电交易平台（江西 5.0）")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE, "static")), name="static")
 
 
